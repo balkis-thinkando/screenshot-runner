@@ -27,10 +27,10 @@ runRecipe({
     const close = page.getByRole("button", { name: "Close", exact: true });
     if (await close.first().isVisible()) await close.first().click();
     await knowledge(page).waitFor({ timeout: 30_000 });
-    if (!(await page.getByText("No organizational knowledge").isVisible())) {
+    if (!(await page.getByText(/^No (organizational|site) knowledge$/).isVisible())) {
       await knowledge(page).getByRole("button", { name: "Expand section" }).first().click();
     }
-    await page.getByText("No organizational knowledge").waitFor({ timeout: 15_000 });
+    await page.getByText(/^No (organizational|site) knowledge$/).waitFor({ timeout: 15_000 });
     await knowledge(page).evaluate((el) => el.scrollIntoView({ block: "center" }));
     await page.mouse.move(1279, 799);
     await page.waitForTimeout(1_500);
