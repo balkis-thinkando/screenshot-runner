@@ -1,5 +1,6 @@
-// Manual-capture tickets (runs after the AI review and AI repair in CI).
-// When the runner could not produce a screenshot, a SHOT work item asks for it to be captured by hand, with
+// Manual-capture items (runs after the AI review and AI repair in CI).
+// When the runner could not produce a screenshot, it is queued for this run's SHOT work items (one per lesson,
+// created by scripts/lesson-tickets.mjs) as a "capture by hand" section, with
 // the lesson link, why it failed and the recipe's steps (start URL, steps, what the capture must show).
 // A screenshot counts as "not captured" when:
 //   - its script did not reach the screen and scripts/ai-repair.mjs could not repair it (or skipped it);
@@ -7,17 +8,14 @@
 //   - its test crashed or timed out before writing a result (found in Playwright's results/report.json).
 // An expired sign-in blocks every screenshot at once, so it is not ticketed: refresh AUTH_STATE_JSON instead.
 // No image is attached: the page snapshot taken when a script stops is only partly anonymized (avatars and
-// email addresses), so names on the page could show. One open ticket per screenshot (the Edge Function
-// returns "duplicate" when one exists).
+// email addresses), so names on the page could show.
 //
-// Env: SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY, AI_REVIEW_DRY_RUN=true (shows what would be ticketed,
-//      creates nothing), MANUAL_TICKETS=false (skip).
+// Env: SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY, MANUAL_TICKETS=false (skip).
 
 import { existsSync, readFileSync } from "node:fs";
 import { cell, db, summary } from "./ai-review.mjs";
-import { sendToShot } from "./shot.mjs";
+import { queueTicket } from "./shot.mjs";
 
-const dryRun = process.env.AI_REVIEW_DRY_RUN === "true";
 const readJsonl = (f) => (existsSync(f) ? readFileSync(f, "utf8").split("\n").filter(Boolean).map((l) => JSON.parse(l)) : []);
 const signIn = /session expired|sign-in|signed out/i;
 
@@ -100,21 +98,17 @@ async function main() {
         ...(recipe?.page_tweaks?.length ? [`Before capturing: ${recipe.page_tweaks.join(" ")}`] : []),
         `Then fix or re-run the script (recipes/${t.file}.spec.ts) so the next monthly check captures it again.`,
       ];
-      try {
-        const { ok, body } = await sendToShot({ assetId, verdict: "manual_capture", changes: howTo, dryRun });
-        ticket = ok ? (body.key ? `${body.key}${body.status === "duplicate" ? " (already open)" : ""}` : body.status) : `failed: ${body.error ?? "unknown"}`;
-      } catch (e) {
-        ticket = `failed: ${e.message}`;
-      }
+      queueTicket({ assetId, title: t.title, verdict: "manual_capture", changes: howTo });
+      ticket = "queued (see SHOT tickets)";
     }
     console.log(`${t.title}: ${ticket}`);
     lines.push(`| ${cell(t.title)} | ${cell(ticket)} | ${cell(t.reason)} |`);
   }
-  summary(lines.join("\n") + "\n" + (dryRun ? "\n_Dry run: no tickets were created._\n" : ""));
+  summary(lines.join("\n") + "\n");
 }
 
 main().catch((e) => {
   console.error(e);
-  summary(`\n_Manual capture tickets failed: ${cell(e.message)}_\n`);
+  summary(`\n_Manual capture items failed: ${cell(e.message)}_\n`);
   process.exit(1);
 });

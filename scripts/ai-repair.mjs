@@ -26,7 +26,7 @@ import Anthropic from "@anthropic-ai/sdk";
 import { spawnSync } from "node:child_process";
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { cell, db, MODEL, review, summary } from "./ai-review.mjs";
-import { sendToShot } from "./shot.mjs";
+import { queueTicket } from "./shot.mjs";
 
 const maxRepairs = Number(process.env.MAX_REPAIRS ?? 5);
 const maxAttempts = Number(process.env.MAX_ATTEMPTS ?? 3);
@@ -340,21 +340,18 @@ for (const row of broken.slice(0, maxRepairs)) {
         if (error) throw error;
       }
       if (["material", "steps_broken"].includes(out.verdict)) {
-        if (dryRun) out.ticket = "(dry run)";
-        else {
-          const { ok, body } = await sendToShot({
-            assetId: row.assetId,
-            verdict: out.verdict,
-            changes: rev.changes,
-            png: line.capturePath,
-            lessonImage: rev.lessonImage,
-            aiReviewed: true,
-            aiRepaired: true,
-            stepsChanged: out.stepsChanged,
-          });
-          if (!ok) throw new Error(`Ticket not created: ${body.error ?? JSON.stringify(body)}`);
-          out.ticket = body.status === "duplicate" ? `${body.key} (already open)` : body.key;
-        }
+        queueTicket({
+          assetId: row.assetId,
+          title: row.title,
+          verdict: out.verdict,
+          changes: rev.changes,
+          png: line.capturePath,
+          lessonImage: rev.lessonImage,
+          aiReviewed: true,
+          aiRepaired: true,
+          stepsChanged: out.stepsChanged,
+        });
+        out.ticket = "queued (see SHOT tickets)";
       }
 
       const prBody = [
