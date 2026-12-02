@@ -18,21 +18,32 @@ const search = (page: Page) => page.locator('[data-testid="emoji-picker-search"]
 const picker = (page: Page) => page.locator('[data-testid="emoji-picker"]').first();
 const pickerBox = async (page: Page) => (await picker(page).boundingBox())!;
 
+/** Opens the title emoji picker (hover the title, click Emoji) unless it is already open. Nothing is picked. */
+async function openPicker(page: Page) {
+  if (await picker(page).isVisible().catch(() => false)) return;
+  await hoverTitle(page);
+  await emojiButton(page).click();
+  await search(page).waitFor({ timeout: 20_000 });
+  await picker(page).waitFor({ state: "visible", timeout: 10_000 });
+  await page.waitForTimeout(1_500);
+}
+
 runRecipe({
   file: "AUC-404-2",
   assetId: "x4245220542720vduw1e1avg22a302j1",
   title: "AUC-404 #2 - Title emoji picker in the editor",
   product: "confluence",
+  // The lesson shows the emoji picker pop-up: the pop-up clean-up must not close it
+  keepPopups: true,
 
   async navigate(page, s) {
     await openEditor(page, s);
-    await hoverTitle(page);
-    await emojiButton(page).click();
-    await search(page).waitFor({ timeout: 20_000 });
-    await page.waitForTimeout(1_500);
+    await openPicker(page);
   },
 
   async tweak(page, s) {
+    // The picker can close between navigation and the tweaks: reopen it before measuring
+    await openPicker(page);
     await renameOrg(page, s.test_org, s.display_org_name);
     await fakeSignedInUser(page, FAKE_PEOPLE[5]);
     await fakeByline(page, FAKE_PEOPLE[0]);
