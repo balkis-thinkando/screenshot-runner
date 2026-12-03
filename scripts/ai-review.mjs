@@ -1,8 +1,8 @@
 // AI review of flagged screenshots (runs after the Playwright step in CI).
 // For each needs_review screenshot that has a capture, Claude compares the published lesson image with
 // today's capture and returns a verdict and the list of visible changes. The run in public.recipe_runs is
-// updated; material and steps_broken verdicts create a SHOT work item with the capture attached (one open
-// ticket per screenshot; the Edge Function skips duplicates). Captures stay on the runner.
+// updated; material and steps_broken verdicts are queued for this run's SHOT work items (one per lesson,
+// created by scripts/lesson-tickets.mjs at the end of the run). Captures stay on the runner.
 //
 // Env: ANTHROPIC_API_KEY (skips the review when missing), SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY,
 //      MAX_REVIEWS (default 25, cost guard), AI_REVIEW_DRY_RUN=true (no Supabase updates, no tickets).
@@ -11,7 +11,7 @@ import Anthropic from "@anthropic-ai/sdk";
 import { createClient } from "@supabase/supabase-js";
 import { appendFileSync, existsSync, readFileSync } from "node:fs";
 import { pathToFileURL } from "node:url";
-import { sendToShot } from "./shot.mjs";
+import { queueTicket } from "./shot.mjs";
 
 export const MODEL = "claude-opus-5-5";
 const maxReviews = Number(process.env.MAX_REVIEWS ?? 25);
@@ -174,13 +174,8 @@ async function main() {
         if (error) throw error;
       }
       if (["material", "steps_broken"].includes(verdict)) {
-        if (dryRun) {
-          ticket = "(dry run)";
-        } else {
-          const { ok, body } = await sendToShot({ assetId: row.assetId, verdict, changes: result.changes, png: row.capturePath, lessonImage: result.lessonImage, aiReviewed: true });
-          if (!ok) throw new Error(`Ticket not created: ${body.error ?? JSON.stringify(body)}`);
-          ticket = body.status === "duplicate" ? `${body.key} (already open)` : body.key;
-        }
+        queueTicket({ assetId: row.assetId, title: row.title, verdict, changes: result.changes, png: row.capturePath, lessonImage: result.lessonImage, aiReviewed: true });
+        ticket = "queued (see SHOT tickets)";
       }
     } catch (e) {
       failures++;

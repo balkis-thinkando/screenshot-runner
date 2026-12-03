@@ -8,19 +8,23 @@
 # today's captures as the new Linux baselines (only after reviewing them; it commits to main).
 #
 # After the check, scripts/ai-review.mjs has Claude compare each flagged capture with the lesson image and
-# creates a SHOT work item (label ai-reviewed) when a new screenshot is needed. Tick "ai_dry_run" to see
+# queues it for a SHOT work item (label ai-reviewed) when a new screenshot is needed. Tick "ai_dry_run" to see
 # the AI verdicts without updating Supabase or creating tickets.
 #
 # When a screenshot still cannot be captured (screen not reached and not repaired, blocked for a reason other
-# than an expired sign-in, or the test crashed or timed out), scripts/manual-tickets.mjs creates a SHOT work
-# item (label manual-capture) asking for it to be captured by hand, with the recipe's steps. "ai_dry_run" covers
+# than an expired sign-in, or the test crashed or timed out), scripts/manual-tickets.mjs queues a SHOT work
+# item section (label manual-capture) asking for it to be captured by hand, with the recipe's steps. "ai_dry_run" covers
 # it too.
 #
 # When a script cannot reach its screen, scripts/ai-repair.mjs has Claude fix the script and tests it on the
-# test site (3 attempts per script, 5 scripts per run). A working fix is reviewed like any capture, creates a
-# SHOT work item (label ai-repaired) when needed and is opened as a pull request for you to review; it is
+# test site (3 attempts per script, 5 scripts per run). A working fix is reviewed like any capture, is queued
+# for a SHOT work item (label ai-repaired) when needed and is opened as a pull request for you to review; it is
 # never merged automatically. "ai_dry_run" also covers the repair: the fix is tested and shown in the job
 # summary, but nothing is updated, ticketed or opened.
+# SHOT work items: scripts/lesson-tickets.mjs creates ONE per lesson at the end of the run, with a section per
+# screenshot (label lesson-<AUC key>, plus asset-<id> per screenshot). When the lesson's ticket from an earlier
+# run is still open, the new screenshots are added to it. A screenshot that already has an open ticket is skipped.
+#
 # Needs Settings > Actions > General > "Allow GitHub Actions to create and approve pull requests".
 #
 # On day 1 (and when run by hand for all products) the screenshot inventory is rebuilt first
@@ -176,6 +180,12 @@ jobs:
         env:
           AI_REVIEW_DRY_RUN: ${{ inputs.ai_dry_run || false }}
         run: node scripts/manual-tickets.mjs
+
+      - name: SHOT tickets, one per lesson
+        if: ${{ !cancelled() && env.UPDATE_BASELINES != 'true' }}
+        env:
+          AI_REVIEW_DRY_RUN: ${{ inputs.ai_dry_run || false }}
+        run: node scripts/lesson-tickets.mjs
 
       - name: Summary
         if: always()

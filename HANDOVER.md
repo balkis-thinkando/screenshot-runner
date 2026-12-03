@@ -19,11 +19,17 @@ in Claude Code sessions with the owner.
   update_baselines, ai_dry_run. Retries 1, workers 3.
 - AI review in CI (`scripts/ai-review.mjs`): claude-opus-5-5, effort medium, structured output, server-side
   fallbacks "default"; compares lesson image vs capture; verdict + list of every visible UI change; updates
-  `recipe_runs`; material/steps_broken create a SHOT ticket. MAX_REVIEWS=25.
-- SHOT tickets via Supabase Edge Function `create-shot-ticket` (v5): description template (below), Learning
-  Content set, labels `screenshot-runner`, `asset-<id>`, verdict, `ai-reviewed`; attachments: branded new
-  capture + side-by-side comparison (`scripts/compare.mjs`); dedupe on open tickets per asset; `issue_key`
-  rewrites a description; `attach_only` adds images. Callers: `scripts/shot.mjs` (shared),
+  `recipe_runs`; material/steps_broken are queued for the lesson's SHOT ticket. MAX_REVIEWS=25.
+- SHOT tickets, ONE PER LESSON (since 2 Dec 2026, colleague feedback): ai-review, ai-repair and
+  manual-tickets only queue items in `results/tickets.jsonl` (`queueTicket` in `scripts/shot.mjs`);
+  `scripts/lesson-tickets.mjs` (last CI step) groups them by lesson and sends each lesson to the Supabase Edge
+  Function `create-shot-ticket` (v6). One ticket per lesson ("AUC-498: update 3 screenshots (title)"), a
+  section per image (heading "Image N: <lesson section>", then "What changed" bullets, or "Capture by hand"
+  details), Learning Content set, labels `screenshot-runner`, `lesson-<AUC key>`, `asset-<id>` per image,
+  verdicts, `ai-reviewed`/`ai-repaired`; attachments per image: `<AUC key>-image-N-new.png` (branded) +
+  `-comparison.png`. If the lesson's ticket is still open, new images are appended as sections to it. A
+  screenshot with any open ticket (lesson ticket or an older per-image ticket) is skipped. `issue_key`
+  rewrites a per-image ticket's description (refused for lesson tickets); `attach_only` adds images. Callers: `scripts/shot.mjs` (shared),
   `scripts/create-shot-ticket.mjs` (by hand, one-time token from `select public.mint_shot_ticket_token()`).
   The function source lives in the repo but is deployed separately to Supabase (redeploy after edits).
 - Branding: `scripts/frame.mjs` (Screenshotter's frame.js + `brand()`, pad 20) turns a 1280x800 capture into
@@ -32,10 +38,10 @@ in Claude Code sessions with the owner.
   ANTHROPIC_API_KEY. SUPABASE_URL is hard-coded in the workflow.
 
 ### Owner decisions
-- SHOT ticket description template (exact): "The product UI has changed, so this lesson screenshot needs
-  replacing in Contentful. The new capture is attached." / "Lesson URL: <url>" / heading "What changed" /
-  bullet list of every visible change (not just failed checks), plus one "Lesson content to update" bullet
-  for steps_broken. Concise, no em dashes, no real names.
+- SHOT ticket description template: one ticket per lesson (2 Dec 2026). Intro line, "Lesson URL: <url>",
+  then per image a heading "Image N: <section>" and a bullet list of every visible change (not just failed
+  checks), plus one "Lesson content to update" bullet for steps_broken. Older per-image tickets (before
+  2 Dec 2026) keep the previous template. Concise, no em dashes, no real names.
 - Captures are never stored (no Supabase bucket; `recipe-captures` was deleted). Exception: approved
   reference images in `baselines/{platform}/` in the private repo, for comparison only.
 - Screenshots never show real people: names become User A/B (`neutralNames`), avatars initials
