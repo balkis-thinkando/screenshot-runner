@@ -9,6 +9,8 @@ export const orgSwitcher = '[data-testid="org-selector-dropdown--trigger"]';
 
 /** Opens the Overview page of the test organization. */
 export async function openOrgOverview(page: Page, s: Settings) {
+  await closePopupsAutomatically(page);
+
   // Step 1: open Atlassian Administration as an org admin
   // Wait for content below, not the load event (the admin page doesn't always fire it)
   await page.goto("https://admin.atlassian.com/", { waitUntil: "commit" });
@@ -34,16 +36,34 @@ export async function openOrgOverview(page: Page, s: Settings) {
     await title.waitFor();
   }
 
-  // Close onboarding pop-ups (e.g. "We decluttered the left navigation"); hiding them leaves the page dimmed
-  const popup = page.locator('[role="dialog"]');
-  if (await popup.first().isVisible()) {
-    await page.keyboard.press("Escape");
-    await popup.first().waitFor({ state: "hidden", timeout: 5_000 }).catch(() => {});
-  }
   await page.locator('[data-testid*="chart"] svg').first().waitFor(); // charts rendered
   // Monitor cards keep loading after the first chart appears; give them time to settle
   await page.waitForLoadState("networkidle", { timeout: 20_000 }).catch(() => {});
   await page.waitForTimeout(2_000);
+  // Onboarding pop-ups open a few seconds after the page (e.g. "Create collaboration boundary", Dec 2026).
+  // Close one here too, so a capture of Overview itself is not covered by it.
+  const popup = page.locator(popupSelector).first();
+  if (await popup.waitFor({ timeout: 8_000 }).then(() => true, () => false)) {
+    await page.keyboard.press("Escape");
+    await popup.waitFor({ state: "hidden", timeout: 5_000 }).catch(() => {});
+  }
+}
+
+// Onboarding pop-ups ("Create collaboration boundary", "We decluttered the left navigation"...) are modal
+// dialogs; their backdrop blocks every click on the sidebar. Hiding them leaves the page dimmed.
+const popupSelector = 'section[role="dialog"][aria-modal="true"]';
+const handled = new WeakSet<Page>();
+
+/**
+ * Closes onboarding pop-ups whenever one opens, before each click or check (Playwright locator handler).
+ * The admin recipes never open a dialog themselves; a recipe that needs one must not use these helpers.
+ */
+export async function closePopupsAutomatically(page: Page) {
+  if (handled.has(page)) return;
+  handled.add(page);
+  await page.addLocatorHandler(page.locator(popupSelector).first(), async () => {
+    await page.keyboard.press("Escape");
+  });
 }
 
 /** Opens an organization page from the sidebar: a section (e.g. "AI and Rovo"), then one of its items (e.g. "Access"). */
