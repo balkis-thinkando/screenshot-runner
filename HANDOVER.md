@@ -12,6 +12,13 @@ anything. Everything listed under "What exists" is live.
 Sections 1 to 8 are the original 5 Nov handover. This section records what was built and decided since,
 in Claude Code sessions with the owner.
 
+**4 Dec 2026, batch 4:** 104 recipes (branch `recipes-batch4`, lib/b4-*.ts) and 104 draft rows in
+`screenshot_recipes` (313 rows in total). Dry runs: 95 reach their screen, 7 blocked by test data (no Projects
+access in Home, no guests, no linked knowledge base for ITS, no space calendar, no Smart Button, missing agent
+"Decision director"), 2 do not reach it (13456-2 CFD never loads, 1512-1 audit page timeout). Open: AUC-994-3
+(existing) shows a demo account's name; 4 new images (AT1ID9I, AT12MRNQ, AT12DO7G, AT14AH3) are covered by
+existing scripts under older asset IDs and have no rows yet.
+
 ### What works end to end
 - Repo on GitHub: `balkis-thinkando/screenshot-runner` (private). Owner approves pushes to `main`.
 - Monthly workflow `.github/workflows/monthly-check.yml`: days 1 to 7 at 06:00 UTC, one product per day
