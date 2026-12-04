@@ -45,6 +45,42 @@ async function hideNotificationCount(page: Page) {
   });
 }
 
+/**
+ * Joins the last hotspots as in the lesson: a dot under each item, short legs into one rounded bracket,
+ * and a single line down from the middle item (display only).
+ */
+async function bracketMarkers(page: Page, items: Locator[], leg = 55, stem = 110) {
+  const boxes = [];
+  for (const l of items) {
+    const b = await l.boundingBox();
+    if (b) boxes.push(b);
+  }
+  if (boxes.length < 2) return;
+  await page.evaluate(
+    ([xs, top, leg, stem]) => {
+      const orange = "#FCA700";
+      const add = (css: string) => {
+        const d = document.createElement("div");
+        d.setAttribute("data-screenshot-tweak", "markers");
+        d.style.cssText = `position:fixed;pointer-events:none;z-index:2147483647;box-sizing:border-box;${css}`;
+        document.body.appendChild(d);
+      };
+      const left = Math.min(...xs);
+      const right = Math.max(...xs);
+      const mid = xs[Math.floor(xs.length / 2)];
+      // Outer legs and the bracket bottom, rounded corners
+      add(`left:${left - 1.5}px;top:${top}px;width:${right - left + 3}px;height:${leg}px;border:3px solid ${orange};border-top:none;border-radius:0 0 12px 12px`);
+      // Inner legs
+      xs.filter((x) => x !== left && x !== right).forEach((x) => add(`left:${x - 1.5}px;top:${top}px;width:3px;height:${leg}px;background:${orange}`));
+      // Single line down from the middle item
+      add(`left:${mid - 1.5}px;top:${top + leg - 3}px;width:3px;height:${stem}px;background:${orange}`);
+      // Dots
+      xs.forEach((x) => add(`left:${x - 6}px;top:${top - 6}px;width:12px;height:12px;border-radius:50%;background:${orange};box-shadow:0 0 0 2px #fff`));
+    },
+    [boxes.map((b) => b.x + b.width / 2), Math.max(...boxes.map((b) => b.y + b.height)) + 2, leg, stem] as const,
+  );
+}
+
 // Top bar items, left to right, as in the lesson (the Rovo button is checked on its own)
 const topBar = (page: Page) => page.locator("header").first();
 const topItems = (page: Page): [string, Locator][] => [
@@ -77,7 +113,9 @@ runRecipe({
     // Outline from the sidebar toggle to the profile picture (the whole bar, inset as in the lesson)
     await spotlight(page, topItems(page).map(([, l]) => l.first()).reduce((a, b) => a.or(b)), { markers: false });
     const hot = topItems(page).filter(([n]) => hotspotNames.includes(n)).map(([, l]) => l.first());
-    await markers(page, hot.reduce((a, b) => a.or(b)), "down", [110, 190]);
+    // Separate lines for the first five; Help, administration and Profile share one bracketed line, as in the lesson
+    await markers(page, hot.slice(0, -3).reduce((a, b) => a.or(b)), "down", [110, 190]);
+    await bracketMarkers(page, hot.slice(-3));
   },
 
   // The lesson image shows the top of the page; the space content is dimmed background
