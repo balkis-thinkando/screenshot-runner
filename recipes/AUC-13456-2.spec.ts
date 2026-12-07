@@ -9,11 +9,46 @@
 
 import { Page } from "@playwright/test";
 import { runRecipe } from "../lib/recipe";
+import { Settings } from "../lib/supabase";
 import { basicTweaks } from "../lib/b3-jreports";
 import { hideSidebarAd } from "../lib/b3-jboards";
 import { lines, main, MOBL, openAndWait } from "../lib/b4-jspaces";
 
 const chart = (page: Page) => main(page).locator("svg, canvas").first();
+
+const CFD = /^\s*Cumulative flow diagram\s*$/i;
+/** The report's title heading (page level: the Reports dashboard has no main landmark). */
+const cfdTitle = (page: Page) => page.getByRole("heading", { name: CFD });
+/** The Cumulative Flow Diagram entry opened from "More reports" (a menu or a list of reports). */
+const cfdEntry = (page: Page) =>
+  page.getByRole("menuitem", { name: /Cumulative flow diagram/i })
+    .or(page.getByRole("link", { name: /Cumulative flow diagram/i }))
+    .or(page.getByRole("button", { name: /Cumulative flow diagram/i }))
+    .or(page.getByRole("option", { name: /Cumulative flow diagram/i }));
+const moreReports = (page: Page) => page.getByRole("button", { name: "More reports", exact: true });
+
+/**
+ * The board's Reports tab is now a dashboard of charts; the classic reports, the Cumulative Flow Diagram among them,
+ * are behind its "More reports" button. Read-only: only the tab, the button and the report are opened.
+ */
+async function openCumulativeFlow(page: Page, s: Settings) {
+  const reports = `/jira/software/c/projects/${MOBL.key}/boards/${MOBL.board}/reports`;
+  await openAndWait(page, s, reports, (p) => cfdTitle(p).or(moreReports(p)).or(cfdEntry(p)), "MOBL Cowboys Reports");
+  if (!(await cfdTitle(page).first().isVisible().catch(() => false))) {
+    if (!(await cfdEntry(page).first().isVisible().catch(() => false))) {
+      await moreReports(page).first().click();
+      await cfdEntry(page).first().waitFor({ timeout: 60_000 });
+    }
+    await cfdEntry(page).first().click();
+  }
+  try {
+    await cfdTitle(page).first().waitFor({ timeout: 100_000 });
+  } catch {
+    throw new Error("MOBL Cowboys Cumulative Flow Diagram did not load");
+  }
+  await page.waitForLoadState("networkidle", { timeout: 15_000 }).catch(() => {});
+  await page.waitForTimeout(2_000);
+}
 
 runRecipe({
   file: "AUC-13456-2",
@@ -22,8 +57,7 @@ runRecipe({
   product: "jira",
 
   async navigate(page, s) {
-    await openAndWait(page, s, `/jira/software/c/projects/${MOBL.key}/boards/${MOBL.board}/reports/cumulative`,
-      (p) => p.getByText(/Cumulative flow diagram/i), "MOBL Cowboys Cumulative Flow Diagram");
+    await openCumulativeFlow(page, s);
     await chart(page).waitFor({ timeout: 60_000 }).catch(() => {});
     // "How to read this chart" is open in the lesson
     if (!(await main(page).getByText("How to read this chart", { exact: true }).nth(1).isVisible().catch(() => false))) {
