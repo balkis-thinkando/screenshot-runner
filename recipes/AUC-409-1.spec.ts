@@ -12,13 +12,42 @@
 import { Page } from "@playwright/test";
 import { runRecipe } from "../lib/recipe";
 import { anonymize, fakeSignedInUser, FAKE_PEOPLE, renameOrg } from "../lib/tweaks";
-import { dimAreas, fakePeopleLinks, PAGE, shareButton } from "../lib/b3-conf";
+import { dimAreas, fakePeopleLinks, PAGE, profileButton, shareButton } from "../lib/b3-conf";
 import { fakeByline, hideBackToTop, hideTooltips } from "../lib/b2-editor";
 import { hideSideButtons, openPageOf } from "../lib/b4-cspace";
 
 const MESSAGE = "Hi. Can you please review this page before our meeting tomorrow?";
 const dialog = (page: Page) => page.getByRole("dialog").filter({ hasText: /Copy link/ }).last();
 const message = (page: Page) => dialog(page).locator("textarea").first();
+/** The page header's Share button ("Share, Open - Anyone in the space can edit"), in the main area. */
+const pageShareButton = (page: Page) => page.getByRole("main").getByRole("button", { name: /^Share\b/ }).first().or(shareButton(page)).first();
+
+/** Opens the Share dialog (nothing is typed or sent). The first click can be lost while the page is still
+ *  loading or a flag appears, so it is tried again a few times. */
+async function openShareDialog(page: Page) {
+  await page.waitForLoadState("networkidle", { timeout: 15_000 }).catch(() => {});
+  for (let attempt = 0; attempt < 3; attempt++) {
+    const btn = pageShareButton(page);
+    await btn.waitFor({ timeout: 20_000 });
+    await btn.scrollIntoViewIfNeeded().catch(() => {});
+    await btn.click();
+    const open = await dialog(page).waitFor({ timeout: 15_000 }).then(() => true, () => false);
+    if (open) return;
+    console.log(`Share dialog: not open after attempt ${attempt + 1}, clicking again`);
+    await page.keyboard.press("Escape").catch(() => {});
+    await page.waitForTimeout(2_000);
+  }
+  await dialog(page).waitFor({ timeout: 20_000 });
+}
+
+/** The signed-in account's initials, from the profile button's label ("AU <email>"); never printed. */
+async function signedInInitials(page: Page): Promise<string | null> {
+  const label = await profileButton(page)
+    .evaluate((b) => b.getAttribute("aria-label") || (b as HTMLElement).innerText || "")
+    .catch(() => "");
+  const m = label.trim().match(/^([A-Z]{1,3})\b/);
+  return m ? m[1] : null;
+}
 
 /** Replaces people's names in the Share dialog (the added person, suggestion chips) with fake names. The dialog
  *  has no "General access" section once a person is added, so fakeShareNames() (lib/b3-conf.ts) does not apply. */
@@ -54,20 +83,19 @@ runRecipe({
 
   async navigate(page, s) {
     await openPageOf(page, s, PAGE);
-    await shareButton(page).click();
-    await dialog(page).waitFor({ timeout: 20_000 });
+    const myInitials = await signedInInitials(page);
+    await openShareDialog(page);
     await page.waitForTimeout(2_000);
-    // A suggestion chip ("+ name") that is not the signed-in account; marked, never printed
-    await page.evaluate(async () => {
-      const me = await fetch("/gateway/api/me").then((r) => (r.ok ? r.json() : null)).catch(() => null);
-      const dlgs = Array.from(document.querySelectorAll('[role="dialog"]')).filter((d) => (d as HTMLElement).innerText.includes("Copy link"));
-      const dlg = dlgs[dlgs.length - 1];
-      const chips = Array.from(dlg?.querySelectorAll<HTMLElement>("button") ?? []).filter((b) => {
+    // A suggestion chip ("+ name") that is not the signed-in account (other initials); marked, never printed
+    await dialog(page).evaluate((dlg, myInitials) => {
+      const initials = (n: string) => n.split(/\s+/).map((w) => w[0]).join("").slice(0, 2).toUpperCase();
+      const chips = Array.from(dlg.querySelectorAll<HTMLElement>("button")).filter((b) => {
         const t = b.innerText.trim();
-        return /^[A-Z][\w'.-]+( [A-Z][\w'.-]+)+$/.test(t) && t !== me?.name && !/^(Copy link|Public link|Can edit|Can view)$/.test(t);
+        return /^[A-Z][\w'.-]+( [A-Z][\w'.-]+)+$/.test(t) && !/^(Copy link|Public link|Can edit|Can view)$/.test(t) &&
+          (!myInitials || initials(t) !== myInitials);
       });
       chips[0]?.setAttribute("data-screenshot-area", "share-chip");
-    });
+    }, myInitials);
     const chip = page.locator('[data-screenshot-area="share-chip"]');
     if (await chip.count()) {
       await chip.click();
