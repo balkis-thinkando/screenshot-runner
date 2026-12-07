@@ -1,8 +1,8 @@
 // Lesson:  AUC-16039 - Govern external AI access with the Rovo MCP server
 //          https://community.atlassian.com/learning/lesson/govern-external-ai-access-with-the-rovo-mcp-server
 // Image:   #1, section "Authorize a domain" (domain table outlined)
-//          https://dam-cdn.atl.orangelogic.com/AssetLink/ik28v505ob3e2fg1a168vsc7d3i2q87k.png
-// Recipe:  public.screenshot_recipes where asset_id = 'ik28v505ob3e2fg1a168vsc7d3i2q87k'
+//          https://dam-cdn.atl.orangelogic.com/CDNLink/AT12MRZM.png
+// Recipe:  public.screenshot_recipes where asset_id = 'AT12MRZM'
 // The lesson shows supported domains blocked and cursor.com added. Both are org security settings, so the
 // switch and the domain row are display-only fakes (owner decision, 13 Nov 2026).
 
@@ -16,7 +16,7 @@ const toggle = `${switchLabel} input`;
 
 runRecipe({
   file: "AUC-16039-1",
-  assetId: "ik28v505ob3e2fg1a168vsc7d3i2q87k",
+  assetId: "AT12MRZM",
   title: "AUC-16039 #1 - Atlassian MCP server domains",
   product: "admin",
 

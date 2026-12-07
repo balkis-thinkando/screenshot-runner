@@ -1,13 +1,14 @@
 // Lesson:  AUC-498 - Create custom Rovo Agents
 //          https://community.atlassian.com/learning/lesson/create-custom-rovo-agents
 // Image:   #1, section "Consider duplicating an existing Agent" (agent card and its menu outlined)
-//          https://dam-cdn.atl.orangelogic.com/AssetLink/3j5a30bbmo805tg26nf8lea5g704j6v8.png
-// Recipe:  public.screenshot_recipes where asset_id = '3j5a30bbmo805tg26nf8lea5g704j6v8'
+//          https://dam-cdn.atl.orangelogic.com/CDNLink/AT14AH3.png
+// Recipe:  public.screenshot_recipes where asset_id = 'AT14AH3'
 // The menu is only opened; Duplicate agent is not clicked. The test account is an org admin, so the menu also
 // shows Verify, Edit and Delete agent, which learners don't see.
 
 import { Page } from "@playwright/test";
 import { runRecipe } from "../lib/recipe";
+import { fakeAgentCreators } from "../lib/b4-cadmin";
 import { openSignedIn } from "../lib/jira";
 import { agentsDialog, fakeGreeting, keepAgentIcons, openAgentsDialog, openRovoChat } from "../lib/rovo";
 import { anonymize, fakeProfileNames, FAKE_PEOPLE, renameOrg, spotlightAreas } from "../lib/tweaks";
@@ -17,7 +18,7 @@ const menu = (page: Page) => page.getByRole("menu").or(page.locator('[role="menu
 
 runRecipe({
   file: "AUC-498-1",
-  assetId: "3j5a30bbmo805tg26nf8lea5g704j6v8",
+  assetId: "AT14AH3",
   title: "AUC-498 #1 - Agent card menu, Duplicate agent",
   product: "jira",
 
@@ -38,6 +39,8 @@ runRecipe({
     await renameOrg(page, s.test_org, s.display_org_name);
     await fakeGreeting(page, FAKE_PEOPLE[5].split(" ")[0]);
     await keepAgentIcons(page);
+    // Agent cards show their creator's real name under the agent name
+    await fakeAgentCreators(page, FAKE_PEOPLE);
     await fakeProfileNames(page);
     await anonymize(page, "AU", FAKE_PEOPLE);
     await spotlightAreas(page, [[firstCard(page), menu(page)]]);

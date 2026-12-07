@@ -1,8 +1,8 @@
 // Lesson:  AUC-16036 - Administer Rovo
 //          https://community.atlassian.com/learning/lesson/administer-rovo
 // Image:   #1, section "Allow or block Rovo" (no annotations)
-//          https://dam-cdn.atl.orangelogic.com/AssetLink/635034gpe07bw2k7e4ln6h7m727c0ua1.png
-// Recipe:  public.screenshot_recipes where asset_id = '635034gpe07bw2k7e4ln6h7m727c0ua1'
+//          https://dam-cdn.atl.orangelogic.com/CDNLink/AT12MRNQ.png
+// Recipe:  public.screenshot_recipes where asset_id = 'AT12MRNQ'
 // The lesson shows Confluence on the blocklist. Blocking it would turn Rovo off for the test site, so the row
 // is a display-only fake.
 
@@ -14,7 +14,7 @@ let confluenceIcon = "";
 
 runRecipe({
   file: "AUC-16036-1",
-  assetId: "635034gpe07bw2k7e4ln6h7m727c0ua1",
+  assetId: "AT12MRNQ",
   title: "AUC-16036 #1 - Rovo access blocklist",
   product: "admin",
 
