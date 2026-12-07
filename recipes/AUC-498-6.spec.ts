@@ -1,13 +1,14 @@
 // Lesson:  AUC-498 - Create custom Rovo Agents
 //          https://community.atlassian.com/learning/lesson/create-custom-rovo-agents
 // Image:   #6, "Your agents" tab of the agents dialog, menu of an agent you own (menu outlined)
-//          https://dam-cdn.atl.orangelogic.com/AssetLink/ke2a12017lf6a37y123471cv0w71a330.png
-// Recipe:  public.screenshot_recipes where asset_id = 'ke2a12017lf6a37y123471cv0w71a330'
+//          https://dam-cdn.atl.orangelogic.com/CDNLink/AT14AIP.png
+// Recipe:  public.screenshot_recipes where asset_id = 'AT14AIP'
 // Test data: the "DACI Document Assistant" agent owned by the test account (lib/studio.ts). The menu is only
 // opened; nothing in it is clicked. The lesson's agent is "Duplicate Detector", owned by Emma Rose.
 
 import { Page } from "@playwright/test";
 import { runRecipe } from "../lib/recipe";
+import { fakeAgentCreators } from "../lib/b4-cadmin";
 import { openSignedIn } from "../lib/jira";
 import { agentsDialog, fakeGreeting, keepAgentIcons, openAgentsDialog, openRovoChat } from "../lib/rovo";
 import { DACI_AGENT } from "../lib/studio";
@@ -20,7 +21,7 @@ const menu = (page: Page) => page.locator('[role="menu"]').last();
 
 runRecipe({
   file: "AUC-498-6",
-  assetId: "ke2a12017lf6a37y123471cv0w71a330",
+  assetId: "AT14AIP",
   title: "AUC-498 #6 - Your agents, owner menu",
   product: "jira",
 
@@ -43,6 +44,8 @@ runRecipe({
     await fakeGreeting(page, OWNER.split(" ")[0]);
     await keepAgentIcons(page);
     await fakeSignedInUser(page, OWNER);
+    // Agent cards show their creator's real name under the agent name
+    await fakeAgentCreators(page, [OWNER, ...FAKE_PEOPLE.filter((n) => n !== OWNER)]);
     await fakeProfileNames(page);
     await anonymize(page, "ER", FAKE_PEOPLE);
     await spotlight(page, menu(page), { markers: false });

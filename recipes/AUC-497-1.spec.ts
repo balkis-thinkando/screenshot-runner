@@ -1,10 +1,11 @@
 // Lesson:  AUC-497 - Work with Rovo Agents
 //          https://community.atlassian.com/learning/lesson/work-with-rovo-agents
 // Image:   #1, section "Find existing Agents" (View all agents outlined)
-//          https://dam-cdn.atl.orangelogic.com/AssetLink/tn38kw685w34x4j01d15g2t65q661853.png
-// Recipe:  public.screenshot_recipes where asset_id = 'tn38kw685w34x4j01d15g2t65q661853'
+//          https://dam-cdn.atl.orangelogic.com/CDNLink/AT12DO7G.png
+// Recipe:  public.screenshot_recipes where asset_id = 'AT12DO7G'
 
 import { runRecipe } from "../lib/recipe";
+import { fakeAgentCreators } from "../lib/b4-cadmin";
 import { openSignedIn } from "../lib/jira";
 import { chatPanel, fakeGreeting, keepAgentIcons, openRovoChat, openRovoMenu } from "../lib/rovo";
 import { anonymize, fakeProfileNames, FAKE_PEOPLE, renameOrg, spotlight } from "../lib/tweaks";
@@ -13,7 +14,7 @@ const viewAll = (page: import("@playwright/test").Page) => page.getByRole("link"
 
 runRecipe({
   file: "AUC-497-1",
-  assetId: "tn38kw685w34x4j01d15g2t65q661853",
+  assetId: "AT12DO7G",
   title: "AUC-497 #1 - Rovo Chat menu, View all agents",
   product: "jira",
 
@@ -30,6 +31,8 @@ runRecipe({
     await renameOrg(page, s.test_org, s.display_org_name);
     await fakeGreeting(page, FAKE_PEOPLE[5].split(" ")[0]);
     await keepAgentIcons(page);
+    // Agent cards show their creator's real name under the agent name
+    await fakeAgentCreators(page, FAKE_PEOPLE);
     await fakeProfileNames(page);
     await anonymize(page, "AU", FAKE_PEOPLE);
     await spotlight(page, viewAll(page), { markers: false });
