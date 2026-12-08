@@ -20,8 +20,8 @@ import { boardZoom, closeBoardPopups, visibleBoardPopups, zoomBoardAt } from "..
 import { anonymize, fakeProfileNames, fakeSignedInUser, FAKE_PEOPLE, renameOrg } from "../lib/tweaks";
 
 const WB = WHITEBOARDS.mindmap;
-// The yellow sticky note at the top of the board's left column, in the 1280x800 fit view (12%)
-const NOTE = { x: 368, y: 367 };
+// The yellow sticky note at the top of the board's left column, in the 1280x800 fit view (15% on learning-cuoe)
+const NOTE = { x: 396, y: 418 };
 // Lesson view (47%, the sticky notes filling the canvas): from the 12% fit view, scroll the view (mouse wheel,
 // no Ctrl) so the selected note sits at NOTE_TARGET, then six Ctrl + wheel steps anchored there (12% to about
 // 46%). The note stays under the mouse, so the note group lands in the middle of the canvas, the selection

@@ -74,7 +74,7 @@ runRecipe({
 
     await c.check("Work item title and status button behind the menu", async () => {
       const title = await page.getByRole("heading", { name: AUC383_SUMMARY }).first().isVisible();
-      const status = await page.locator('[data-testid="issue-field-status.ui.status-view.status-button.status-button"]').first().isVisible();
+      const status = await page.locator('[data-testid="issue-field-status.ui.status-view.status-button.status-button"], button[data-testid^="issue.fields.status.common.ui.status-lozenge."]').first().isVisible();
       return { pass: title && status, detail: `Title: ${title}; status: ${status}` };
     });
   },

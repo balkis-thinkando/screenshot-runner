@@ -15,7 +15,7 @@ import { keepAgentIcons } from "../lib/rovo";
 import { anonymize, fakeProfileNames, fakeSignedInUser, FAKE_PEOPLE, renameOrg, spotlight } from "../lib/tweaks";
 
 // The first three sticky notes of the board's left column (yellow, blue, purple) in the 1280x800 fit view
-const NOTES = [{ x: 368, y: 367 }, { x: 427, y: 367 }, { x: 368, y: 409 }];
+const NOTES = [{ x: 396, y: 418 }, { x: 442, y: 418 }, { x: 396, y: 465 }];
 // The board (canvas and its floating toolbars) is in an iframe
 const board = (page: Page) => page.frameLocator('iframe[src*="/whiteboards/whiteboard/"]');
 // The floating toolbar of the selection

@@ -12,7 +12,7 @@ import { FAKE_PEOPLE } from "./tweaks";
 export const SPACE = { key: "SyncUp", name: "M0080 - SyncUp" };
 
 /** The page used for page actions (Share, More actions, editor): the SyncUp "Engineering onboarding guide". */
-export const PAGE = { space: "SyncUp", id: "2130015", title: "Engineering onboarding guide" };
+export const PAGE = { space: "SyncUp", id: "2097247", title: "Engineering onboarding guide" };
 
 /**
  * Opens a Confluence URL through Atlassian sign-in and waits for `ready`. Some pages (space settings) are

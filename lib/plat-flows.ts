@@ -6,9 +6,9 @@ import { Settings } from "./supabase";
 // Test data (17 Nov 2026, owner OK). They never run: both are Disabled.
 export const PLAT_FLOWS = {
   // Version released -> Use agent "Release Notes Drafter" (test account's agent) -> Publish new page in Confluence
-  releaseNotes: { id: "01a1e8ea-a29f-7b81-9050-fce293b6eb9c", name: "Create release notes" },
+  releaseNotes: { id: "01a254ce-3270-7a95-b043-dde49ce38e09", name: "Create release notes" },
   // Scheduled (Wed 9:00) -> For: JQL -> Use agent "Readiness Checker" (Atlassian's) -> Edit work item fields
-  readiness: { id: "01a1e8e6-341c-7843-9883-47c1fb94f6cc", name: "Run Readiness Checker for open work items" },
+  readiness: { id: "01a254d0-3323-7fe3-a770-de56ed696e21", name: "Run Readiness Checker for open work items" },
 };
 
 /** Opens a PLAT flow in the flow builder and waits for its steps and the Flow details panel. */

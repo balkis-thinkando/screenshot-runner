@@ -21,7 +21,7 @@ const KEY = "ITS-6259";
 const TRANSITION = "Resolve";
 const RESOLUTIONS = ["Done", "Won't Do", "Duplicate", "Cannot Reproduce", "Declined", "Known Error", "Hardware failure", "Software failure"];
 
-const statusButton = (page: Page) => page.locator('[data-testid="issue-field-status.ui.status-view.status-button.status-button"]').first();
+const statusButton = (page: Page) => page.locator('[data-testid="issue-field-status.ui.status-view.status-button.status-button"], button[data-testid^="issue.fields.status.common.ui.status-lozenge."]').first();
 const dialog = (page: Page) => page.locator('[data-testid="issue-transition.ui.issue-transition-modal"]:visible').or(dialogWith(page, /Resolution/)).first();
 const resolutionList = (page: Page) => page.locator('[role="listbox"]:visible, [id$="-listbox"]:visible').last();
 

@@ -31,7 +31,7 @@ Write Playwright "recipes" that recapture lesson screenshots on the training sit
 
 ## Test command (dry run, never records to Supabase)
 ```
-cd <worktree> && RECORD_RUNS=false VERDICTS_FILE=results/<group>.jsonl TEST_SITE=https://learning-vkpy.atlassian.net TEST_ORG=learning-vkpy DISPLAY_ORG_NAME=Apex ./node_modules/.bin/playwright test recipes/<file>.spec.ts --retries=0 --workers=1 --ignore-snapshots --output test-results-<group>
+cd <worktree> && RECORD_RUNS=false VERDICTS_FILE=results/<group>.jsonl TEST_SITE=https://learning-cuoe.atlassian.net TEST_ORG=learning-cuoe DISPLAY_ORG_NAME=Apex ./node_modules/.bin/playwright test recipes/<file>.spec.ts --retries=0 --workers=1 --ignore-snapshots --output test-results-<group>
 ```
 Then read your verdicts file (each line: file, verdict, failedStep, checks with result/detail) and look at the capture PNG under `test-results-<group>/`. "Capture differs from the reference image" is expected (no baseline yet). Typecheck: `./node_modules/.bin/tsc --noEmit -p .`
 For probing the site you may write throwaway scripts under `probe/` (git-ignored) using chromium with storageState `auth/state.json`; open pages via `https://id.atlassian.com/login?continue=<url>`. Delete probes and any screenshots with real names when done. Do not leave shells or test runs running when you finish.

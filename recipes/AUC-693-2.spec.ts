@@ -46,7 +46,7 @@ runRecipe({
     });
 
     await c.check("Status button (In Progress), watchers button and Share button", async () => {
-      const status = (await page.locator('[data-testid="issue-field-status.ui.status-view.status-button.status-button"]').first().innerText().catch(() => "")).trim();
+      const status = (await page.locator('[data-testid="issue-field-status.ui.status-view.status-button.status-button"], button[data-testid^="issue.fields.status.common.ui.status-lozenge."]').first().innerText().catch(() => "")).trim();
       const watch = await page.locator(WATCHERS_BUTTON).first().isVisible();
       const share = await page.locator(SHARE_BUTTON).first().isVisible();
       return { pass: !!status && watch && share, detail: `Status: "${status}" (lesson: In Progress); watchers: ${watch}; share: ${share}` };

@@ -15,7 +15,7 @@ export const AUC383_WORK_ITEM = "EO-2";
 export const AUC383_SUMMARY = "New-hire first engagement";
 
 export const itemHeading = (page: Page) =>
-  page.locator('[data-testid="issue.views.issue-base.foundation.summary.heading"]:visible').or(page.locator("h1:visible")).first();
+  page.locator(':is([data-testid="issue.views.issue-base.foundation.summary.heading"], [data-testid="work.item.summary.heading"]):visible').or(page.locator("h1:visible")).first();
 /** The row of small buttons under the work item title ("+" Add or create, apps, AI). */
 export const quickAddRow = (page: Page) =>
   quickAddButton(page)
@@ -40,7 +40,7 @@ export async function openWorkItem(page: Page, s: Settings, key: string, summary
   }
   const title = (await heading.innerText()).trim();
   if (title !== summary) throw new Blocked(`Test data: ${key} is now "${title.slice(0, 60)}", expected "${summary}"`);
-  await page.locator('[data-testid="issue-field-status.ui.status-view.status-button.status-button"]').first().waitFor({ timeout: 30_000 });
+  await page.locator('[data-testid="issue-field-status.ui.status-view.status-button.status-button"], button[data-testid^="issue.fields.status.common.ui.status-lozenge."]').first().waitFor({ timeout: 30_000 });
   await page.waitForLoadState("networkidle", { timeout: 15_000 }).catch(() => {});
   await page.waitForTimeout(2_000);
   await closeTours(page);

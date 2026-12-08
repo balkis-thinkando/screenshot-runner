@@ -76,7 +76,7 @@ existing scripts under older asset IDs and have no rows yet.
   - Test data that needs the owner's OK: a kanban board grouped by assignee, "Show custom filters" on, a
     form in ITS, a service, access to the ITS knowledge base, and a dashboard the test account owns.
 
-### Test site (learning-vkpy) and test account
+### Test site (learning-cuoe since 8 Dec 2026) and test account
 - Dedicated test account: org admin, Jira admin, JSM agent licence (needed to edit work items), Assets access.
 - Jira pages must be opened through `https://id.atlassian.com/login?continue=...` (`lib/jira.ts`
   `openSignedIn`): anonymous-viewable pages (All work) otherwise browse signed out.
@@ -85,7 +85,22 @@ existing scripts under older asset IDs and have no rows yet.
 - Test data created for AUC-994-3 (9 Nov 2026): Assets object A_PEOP-3 renamed "Alana Grant"; ITS
   Incidents ITS-6258 "My laptop is not turning on" (Completed) and ITS-6259 "Keyboard is broken" (Work in
   progress), Employee = Alana Grant; test account All work columns Work, Status, Employee, Priority. The
-  owner fixed the Employee Assets field configuration.
+  owner fixed the Employee Assets field configuration. This data was on learning-vkpy; it is not yet on
+  learning-cuoe (see below).
+- Moved to learning-cuoe on 8 Dec 2026. The test account's sign-in works there unchanged; it has a JSM agent
+  licence and is an org admin of the learning-cuoe organization (`test_org = learning-cuoe`). Recreated on
+  learning-cuoe: DACI Document Assistant and Release Notes Drafter agents, the two PLAT flows (connected
+  to Rovo, disabled), the "Product Development and UX Brainstorming Mindmap" whiteboard (4456472), the
+  "Campaign brief review" page (4685827) and its Smart Button rule.
+- Open on learning-cuoe (8 Dec 2026): all 15 service spaces (ITS and others) have no work items and the
+  Assets schemas have no objects (schema IDs also differ: People 1, Hardware assets 6), so the ITS incidents,
+  ITS-6256 SLA request, Post-incident review setup and A_PEOP-3 / A_HA-4 are not recreated. About 75 JSM and
+  21 Assets recipes depend on this. Other gaps: no "Decision director" agent, no SyncUp calendar, no guests,
+  no work items created in the last 30 days (AUC-1701), the Jira Spaces directory shows a "Join a space"
+  onboarding page to the test account (AUC-389-1).
+- learning-cuoe already has the new work item view (status lozenge, title `work.item.summary.heading`, no
+  Share button in the header). Selectors in lib/b2-jira.ts, b3-jreports.ts and b4-jspaces.ts accept both
+  designs; AUC-383-4/-1, AUC-384-1..3, AUC-656-1 and AUC-13858-2 still fail on the moved controls.
 
 ### Costs agreed with the owner (also on the Confluence page "Screenshots scanning tool")
 - One-time setup for about 450 UI screenshots: written recipes about $30; scripts about $1 to $3 each
@@ -156,7 +171,7 @@ An AI agent driving the browser on every run was rejected as too costly.
 | Published lesson URL | `https://community.atlassian.com/learning/lesson/{slug}` |
 | Lesson images | Hosted on Orange Logic: `https://dam-cdn.atl.orangelogic.com/public/{ID}.png` or `.../AssetLink/{id}[.ext]` (not Contentful) |
 | Supabase project | "Atlassian Learning Content", ref **`pduavmiyphkoekslpeld`**, region eu-west-1 |
-| Test environment | Site `https://learning-vkpy.atlassian.net`, organization **learning-vkpy** in admin.atlassian.com (the owner changes this periodically; read it from `recipe_settings`, never hard-code) |
+| Test environment | Site `https://learning-cuoe.atlassian.net` (since 8 Dec 2026; before that learning-vkpy), organization **learning-cuoe** in admin.atlassian.com (read it from `recipe_settings`) (the owner changes this periodically; read it from `recipe_settings`, never hard-code) |
 | Jira maintenance project | **PEZ** (content maintenance). Existing work types include On Demand Update (has a "Learning Content" Assets picker) and Product Update (epic). |
 
 Related Confluence pages (atlassiantraining.atlassian.net/wiki):
@@ -197,7 +212,7 @@ without extension), `file_type` (png 508, none 190, svg 49, gif 4, auto 3, webp 
 Text fields may contain placeholders `{test_site}`, `{test_org}`, `{display_org_name}`.
 
 **`recipe_settings`** — key/value, edited by the owner in the Supabase Table Editor
-`test_site = https://learning-vkpy.atlassian.net`, `test_org = learning-vkpy`, `display_org_name = Apex`.
+`test_site = https://learning-cuoe.atlassian.net`, `test_org = learning-cuoe`, `display_org_name = Apex`.
 
 **`recipe_runs`** — one row per replay
 `recipe_id → screenshot_recipes.id (cascade)`, `run_at`, `test_site`, `verdict`, `check_results jsonb`
