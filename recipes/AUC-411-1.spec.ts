@@ -5,15 +5,26 @@
 //          (button and panel outlined)
 //          https://dam-cdn.atl.orangelogic.com/CDNLink/AT137L.png
 // Recipe:  public.screenshot_recipes where asset_id = 'AT137L'
-// Opens the editor of the SyncUp "Engineering onboarding guide" and looks for a Smart Button. Inserting one would
-// change the page draft, so the recipe never does: without a page that already has a Smart Button the run is
-// blocked (test data). With one, it selects the button and opens its rule panel (nothing is published).
+// Opens the editor of the SyncUp page "Campaign brief review" (id 20250632, test data added 7 Dec 2026 with the
+// owner's OK): it has a "Send to manager" Smart Button whose rule changes the page status to Ready for review and
+// sends an email. The recipe selects the button and opens its rule panel; nothing is published or clicked to run.
 
 import { Page } from "@playwright/test";
 import { Blocked, runRecipe } from "../lib/recipe";
 import { anonymize, fakeSignedInUser, FAKE_PEOPLE, renameOrg } from "../lib/tweaks";
-import { fakeByline, hideBackToTop, openEditor } from "../lib/b2-editor";
+import { editor, fakeByline, hideBackToTop } from "../lib/b2-editor";
+import { openSignedIn } from "../lib/jira";
 import { dimAreas } from "../lib/b3-conf";
+
+/** SyncUp page with a Smart Button (test data, 7 Dec 2026). */
+const SMART_PAGE = { space: "SyncUp", id: "20250632" };
+
+async function openEditor(page: Page, s: Parameters<typeof openSignedIn>[1]) {
+  await openSignedIn(page, s, `/wiki/spaces/${SMART_PAGE.space}/pages/edit-v2/${SMART_PAGE.id}`);
+  await page.locator(editor).first().waitFor({ timeout: 60_000 });
+  await page.waitForTimeout(3_000);
+  if (await page.locator('[role="dialog"]').first().isVisible().catch(() => false)) await page.keyboard.press("Escape");
+}
 
 const smartButton = (page: Page) =>
   page.locator('[data-extension-key*="smart-button"], [data-testid*="smart-button"], [extensionkey*="smart-button"]').first();
@@ -28,9 +39,17 @@ runRecipe({
   async navigate(page, s) {
     await openEditor(page, s);
     if (!(await smartButton(page).isVisible().catch(() => false)))
-      throw new Blocked("Test data: no page with a Smart Button (inserting one would change the page); add a page with a Smart Button rule");
+      throw new Blocked("Test data: the Smart Button on SyncUp page 20250632 is missing");
+    // Select the button, then use its own toolbar's Edit (data-testid extension-toolbar-edit-button), never a
+    // page-level Edit button (that opens "Edit space name and icon"). The "Smart button" label above the button
+    // (tooltip "Configure Smart button") selects it when a plain click does not.
+    const edit = page.getByTestId("extension-toolbar-edit-button").first();
     await smartButton(page).click();
-    await page.getByRole("button", { name: /Edit|Configure/ }).first().click();
+    if (!(await edit.waitFor({ timeout: 5_000 }).then(() => true).catch(() => false))) {
+      await page.getByText("Smart button", { exact: true }).first().click();
+      await edit.waitFor({ timeout: 10_000 });
+    }
+    await edit.click();
     await panel(page).waitFor({ timeout: 20_000 });
   },
 
