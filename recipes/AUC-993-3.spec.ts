@@ -6,7 +6,7 @@
 //          https://dam-cdn.atl.orangelogic.com/AssetLink/4y0vf23gag44vb655hj341efn1357n5x.png
 // Recipe:  public.screenshot_recipes where asset_id = '4y0vf23gag44vb655hj341efn1357n5x'
 // Opens the Hardware assets schema (A_HA, stand-in for IT Employee Assets) at its Laptop object type, which shows its only
-// object (MacBook Air M2, A_HA-4) in the detail view, expands its other attributes and outlines the Manufacturer object
+// object (MacBook Air M2, A_HA-27) in the detail view, expands its other attributes and outlines the Manufacturer object
 // reference (Apple).
 // Test data: the laptop's Model attribute is empty, so Manufacturer stands in for the lesson's Model reference.
 // The Primary user is a People object named after a site account: shown as a fake name (display only).

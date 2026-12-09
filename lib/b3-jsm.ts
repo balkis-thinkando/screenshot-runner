@@ -16,8 +16,8 @@ export const ITS_SLA_ITEM = "ITS-6256";
 /** The ITS "All open tickets" queue. */
 export const ITS_ALL_OPEN = "/jira/servicedesk/projects/ITS/queues/custom/1";
 /** Assets system schemas on the test site: People (A_PEOP, object A_PEOP-3) and Hardware assets (A_HA). */
-export const PEOPLE_SCHEMA = 4;
-export const HARDWARE_SCHEMA = 3;
+export const PEOPLE_SCHEMA = 1;
+export const HARDWARE_SCHEMA = 6;
 export const PEOPLE_OBJECT = { id: 3, key: "A_PEOP-3" };
 /** The lessons' fake person for the Assets People object (display only). */
 export const LESSON_PERSON = "Ellie Singh";

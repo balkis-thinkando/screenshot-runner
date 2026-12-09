@@ -92,12 +92,18 @@ existing scripts under older asset IDs and have no rows yet.
   learning-cuoe: DACI Document Assistant and Release Notes Drafter agents, the two PLAT flows (connected
   to Rovo, disabled), the "Product Development and UX Brainstorming Mindmap" whiteboard (4456472), the
   "Campaign brief review" page (4685827) and its Smart Button rule.
-- Open on learning-cuoe (8 Dec 2026): all 15 service spaces (ITS and others) have no work items and the
-  Assets schemas have no objects (schema IDs also differ: People 1, Hardware assets 6), so the ITS incidents,
-  ITS-6256 SLA request, Post-incident review setup and A_PEOP-3 / A_HA-4 are not recreated. About 75 JSM and
-  21 Assets recipes depend on this. Other gaps: no "Decision director" agent, no SyncUp calendar, no guests,
-  no work items created in the last 30 days (AUC-1701), the Jira Spaces directory shows a "Join a space"
-  onboarding page to the test account (AUC-389-1).
+- JSM and Assets on learning-cuoe (9 Dec 2026, owner OK): the test account was added to the JSM-Demo-Agents
+  group (the agent team of ITS and the other demo service spaces), so it sees the demo data (ITS 6,183 items).
+  Added 16 open ITS requests (ITS-6258..6273, several reporters, types, priorities and statuses); ITS-6258 "My
+  laptop is not turning on" (Completed) and ITS-6259 "Keyboard is broken" (Work in progress) have Employee =
+  A_PEOP-3. The Employee field (customfield_10147) now points at the People schema. The [System] Post-incident
+  review work type was added to the ITS work type scheme, with request type "Create a post-incident review"
+  (434, no portal group). Assets: 6 organizations (A_EO), 10 people (A_PEOP-1..10, A_PEOP-3 "Alana Grant"),
+  4 departments, 3 cost centres, 8 laptops, 4 monitors, 4 phones (A_HA-24..39; MacBook Air M2 = A_HA-27).
+  Schema IDs: People 1, Hardware assets 6. Course service spaces (STS, NHS, CIO, MCSUPP, OITS) are empty.
+- Other gaps on learning-cuoe: no "Decision director" agent, no SyncUp calendar, no guests, no work items
+  created in the last 30 days (AUC-1701), and the Jira Spaces directory shows a "Join a space" onboarding
+  page to the test account (AUC-389-1).
 - learning-cuoe already has the new work item view (status lozenge, title `work.item.summary.heading`, no
   Share button in the header). Selectors in lib/b2-jira.ts, b3-jreports.ts and b4-jspaces.ts accept both
   designs; AUC-383-4/-1, AUC-384-1..3, AUC-656-1 and AUC-13858-2 still fail on the moved controls.
