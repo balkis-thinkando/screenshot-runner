@@ -85,8 +85,8 @@ existing scripts under older asset IDs and have no rows yet.
 - Test data created for AUC-994-3 (9 Nov 2026): Assets object A_PEOP-3 renamed "Alana Grant"; ITS
   Incidents ITS-6258 "My laptop is not turning on" (Completed) and ITS-6259 "Keyboard is broken" (Work in
   progress), Employee = Alana Grant; test account All work columns Work, Status, Employee, Priority. The
-  owner fixed the Employee Assets field configuration. This data was on learning-vkpy; it is not yet on
-  learning-cuoe (see below).
+  owner fixed the Employee Assets field configuration. This data was on learning-vkpy; learning-cuoe has
+  its own copy (see below).
 - Moved to learning-cuoe on 8 Dec 2026. The test account's sign-in works there unchanged; it has a JSM agent
   licence and is an org admin of the learning-cuoe organization (`test_org = learning-cuoe`). Recreated on
   learning-cuoe: DACI Document Assistant and Release Notes Drafter agents, the two PLAT flows (connected
