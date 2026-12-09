@@ -12,7 +12,7 @@ import { runRecipe } from "../lib/recipe";
 import { checkTexts, mainArea, openSchema, outline, textOf, treeItem, HARDWARE_SCHEMA } from "../lib/b3-jsm";
 import { aqlText, assetsTweaks, filterPopup, typeAql, moreTime } from "../lib/b4-assets";
 
-const HARDWARE_TYPE = 9;
+const HARDWARE_TYPE = 20;
 const QUERY = 'objectType = Laptop AND Manufacturer.Name = "Apple"';
 
 runRecipe({

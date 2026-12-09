@@ -6,8 +6,9 @@
 // Recipe:  public.screenshot_recipes where asset_id = '1n7xv5tkpdsvh31q2877te35hmnou453'
 // Opens the People object A_PEOP-3 (named after a site account; shown as a fake name, display only). Outlines the
 // Linked objects panel's references (heading and reference rows).
-// Test data: the object's own reference attributes (Department, Primary location, Manager, Cost center) are empty, so it
-// has no outbound references; its only reference is inbound (the laptop A_HA-4, "Assigned to").
+// Test data (learning-cuoe, 9 Dec 2026): outbound references Department (Marketing), Cost center (Marketing); inbound
+// references from the laptop A_HA-27 and the Apple Studio Display (Primary user), the Marketing department (Head of
+// department) and cost center (Financial owner), and the people A_PEOP-7 and A_PEOP-8 (Manager).
 
 import { Page } from "@playwright/test";
 import { runRecipe } from "../lib/recipe";

@@ -5,7 +5,7 @@
 //          details outlined)
 //          https://dam-cdn.atl.orangelogic.com/AssetLink/2jr5xg2cp254jhwpn85e6n48sb302o2h.png
 // Recipe:  public.screenshot_recipes where asset_id = '2jr5xg2cp254jhwpn85e6n48sb302o2h'
-// Opens the laptop object A_HA-4 (MacBook Air M2, stand-in for the lesson's Bitbucket application) and clicks Object
+// Opens the laptop object A_HA-27 (MacBook Air M2, stand-in for the lesson's Bitbucket application) and clicks Object
 // graph in its Linked objects panel. Nothing is edited.
 // Test data: the site has no Application Portfolio schema; the laptop references two organizations and a person
 // (a People object named after a site account, shown as a fake name, display only).

@@ -28,7 +28,7 @@ runRecipe({
 
   async navigate(page, s) {
     moreTime();
-    await openAndWait(page, s, "/jira/assets/configure/object-schema/3?tab=import", (p) => p.getByText("Create import"), 240_000);
+    await openAndWait(page, s, "/jira/assets/configure/object-schema/6?tab=import", (p) => p.getByText("Create import"), 240_000);
     // Opens the wizard only; nothing is created at this step
     await page.getByText("Create import", { exact: true }).first().click();
     await page.getByText("CSV Import", { exact: true }).first().waitFor({ timeout: 60_000 });

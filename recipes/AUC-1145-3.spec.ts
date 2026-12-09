@@ -22,7 +22,7 @@ runRecipe({
   product: "jira",
 
   async navigate(page, s) {
-    await openSchema(page, s, HARDWARE_SCHEMA, 9);
+    await openSchema(page, s, HARDWARE_SCHEMA, 20);
     await attrTab(page).click();
     await page.getByText("Type Value").or(page.getByText("Type value")).first().waitFor({ timeout: 30_000 });
     await settle(page);
