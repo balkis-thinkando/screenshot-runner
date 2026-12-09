@@ -1,10 +1,12 @@
 // Edge Function: create-shot-ticket
-// Creates one Task in Jira project SHOT per lesson whose screenshots need replacing, with a section per
-// screenshot, sets the Learning Content (Assets) field to the lesson's AlCat object and attaches the new
-// captures. When the lesson already has an open ticket (label lesson-<AlCat key>), the new screenshots are
-// added to it as new sections instead. A screenshot that already has an open ticket (label asset-<asset_id>,
-// on a lesson ticket or an older per-image ticket) is skipped. Captures are passed in the request and sent
-// straight to Jira; they are never stored in Supabase.
+// Creates SHOT work items for lesson screenshots that need replacing: one Epic per lesson (label
+// lesson-<AlCat key>) and one Task per screenshot as a child of that Epic (labels asset-<asset_id>, verdict,
+// Learning Content set to the lesson's AlCat object), with the new capture attached. The lesson's Epic is reused
+// only while it is in Backlog; once it has moved on (In Progress, Done...), a new Epic is created for new Tasks, so
+// the board has one Backlog Epic per lesson at a time. (The Epic create screen has no Learning Content field.)
+// A screenshot that already has an open work item (label asset-<asset_id>) is skipped. Reviewers send a Task back
+// with the Regenerate status. Captures are passed in the request and sent straight to Jira; they are
+// never stored in Supabase.
 //
 // POST multipart/form-data, per lesson (scripts/lesson-tickets.mjs):
 //   items           required  JSON array, every screenshot of ONE lesson:
@@ -17,9 +19,9 @@
 //
 // Single screenshot (scripts/create-shot-ticket.mjs, by hand): asset_id, verdict, changes (plain text, one per
 // line), screenshot, comparison, ai_reviewed, ai_repaired, steps_changed. Without issue_key it is handled as a
-// lesson with one item (same ticket rules as above). With issue_key:
-//   issue_key       rewrite the description of this existing per-image ticket (not a lesson ticket)
-//   attach_only     "true" with issue_key: only add the image(s) to that ticket (per-image or lesson ticket)
+// lesson with one item (same rules as above). With issue_key:
+//   issue_key       rewrite the description of this existing screenshot work item
+//   attach_only     "true" with issue_key: only add the image(s) to that work item
 //
 // Auth: service role key as Bearer, or a one-time token from public.mint_shot_ticket_token()
 // in the x-shot-token header (any valid project key as Bearer).
@@ -176,32 +178,19 @@ Deno.serve(async (req) => {
       await jira(`/rest/api/3/issue/${key}/attachments`, { method: "POST", headers: { "X-Atlassian-Token": "no-check" }, body: upload });
     };
 
-    // ---- Existing ticket by key (by hand): rewrite a per-image ticket's description, or only add images ----
-    if (issueKey) {
-      const it = items[0];
-      if (items.length !== 1) return Response.json({ error: "issue_key takes a single screenshot" }, { status: 400 });
+    // Description of one screenshot's work item (template agreed with the owner, 5 Nov 2026)
+    const imageDescription = (it: Item) => {
       const recipe = recipeOf.get(it.asset_id)!;
-      const issue = await jira(`/rest/api/3/issue/${encodeURIComponent(issueKey)}?fields=labels`);
-      const labels: string[] = issue.fields.labels ?? [];
-      if (!labels.includes(assetLabel(it.asset_id))) {
-        return Response.json({ error: `${issueKey} is not the ticket for asset ${it.asset_id}` }, { status: 409 });
-      }
-      if (attachOnly) {
-        const files = it.comparison ? 2 : 1;
-        if (dryRun) return Response.json({ status: "dry_run", key: issueKey, files });
-        await attach(issueKey, it);
-        return Response.json({ status: "attached", key: issueKey, url: `${JIRA}/browse/${issueKey}`, files });
-      }
-      if (labels.some((l) => l.startsWith("lesson-"))) {
-        return Response.json({ error: `${issueKey} is a lesson ticket: rewriting its description would remove the other screenshots. Edit it in Jira, or use attach_only.` }, { status: 409 });
-      }
-      const description = it.verdict === "manual_capture"
+      const s = shotOf.get(it.asset_id);
+      const where = s ? [para(text(`Lesson image ${s.position}${s.section ? `, section "${s.section}"` : ""}.`))] : [];
+      return it.verdict === "manual_capture"
         ? {
           type: "doc",
           version: 1,
           content: [
             para(text("The screenshot runner could not capture this lesson screenshot automatically. Please capture it by hand and replace it in Contentful if the UI has changed.")),
             para(text("Lesson URL: "), link(alcat.web_url, alcat.web_url)),
+            ...where,
             para(text("Current lesson image: "), link(recipe.image_url, recipe.image_url)),
             heading("Why it was not captured"),
             bullets(it.changes.slice(0, 1).map((c) => [text(c.replace(/^Why it could not be captured automatically:\s*/i, ""))])),
@@ -214,11 +203,33 @@ Deno.serve(async (req) => {
           content: [
             para(text("The product UI has changed, so this lesson screenshot needs replacing in Contentful. The new capture is attached.")),
             para(text("Lesson URL: "), link(alcat.web_url, alcat.web_url)),
+            ...where,
             ...(it.steps_changed ? [para(text(`The steps to reach this screen have changed: ${it.steps_changed}`))] : []),
             heading("What changed"),
             bullets(it.changes.map((c) => [text(c)])),
           ],
         };
+    };
+
+    // ---- Existing work item by key (by hand): rewrite a screenshot work item's description, or only add images ----
+    if (issueKey) {
+      const it = items[0];
+      if (items.length !== 1) return Response.json({ error: "issue_key takes a single screenshot" }, { status: 400 });
+      const issue = await jira(`/rest/api/3/issue/${encodeURIComponent(issueKey)}?fields=labels`);
+      const labels: string[] = issue.fields.labels ?? [];
+      if (!labels.includes(assetLabel(it.asset_id))) {
+        return Response.json({ error: `${issueKey} is not the ticket for asset ${it.asset_id}` }, { status: 409 });
+      }
+      if (attachOnly) {
+        const files = it.comparison ? 2 : 1;
+        if (dryRun) return Response.json({ status: "dry_run", key: issueKey, files });
+        await attach(issueKey, it);
+        return Response.json({ status: "attached", key: issueKey, url: `${JIRA}/browse/${issueKey}`, files });
+      }
+      if (labels.filter((l) => l.startsWith("asset-")).length > 1) {
+        return Response.json({ error: `${issueKey} holds several screenshots: rewriting its description would remove the others. Edit it in Jira, or use attach_only.` }, { status: 409 });
+      }
+      const description = imageDescription(it);
       if (dryRun) return Response.json({ status: "dry_run", key: issueKey, description });
       await jira(`/rest/api/3/issue/${encodeURIComponent(issueKey)}`, {
         method: "PUT",
@@ -228,160 +239,147 @@ Deno.serve(async (req) => {
       return Response.json({ status: "updated", key: issueKey, url: `${JIRA}/browse/${issueKey}` });
     }
 
-    // ---- One ticket per lesson ----
+    // ---- One Epic per lesson, one Task (child of the Epic) per screenshot (owner decisions 4 and 9 Dec 2026) ----
 
-    // Open tickets for this lesson or any of these screenshots (lesson tickets and older per-image tickets)
-    const quoted = [lessonLabel, ...items.map((i) => assetLabel(i.asset_id))].map((l) => `"${l}"`).join(", ");
-    const open = await jira("/rest/api/3/search/jql", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        jql: `project = ${PROJECT} AND labels in (${quoted}) AND statusCategory != Done ORDER BY created ASC`,
-        fields: ["labels", "description", "summary"],
-        maxResults: 50,
+    // A screenshot that already has an open Task (any open non-Epic work item with its asset label) is skipped
+    const assetQuoted = items.map((i) => `"${assetLabel(i.asset_id)}"`).join(", ");
+    const [openTasks, openEpics] = await Promise.all([
+      jira("/rest/api/3/search/jql", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          jql: `project = ${PROJECT} AND labels in (${assetQuoted}) AND issuetype != Epic AND statusCategory != Done ORDER BY created ASC`,
+          fields: ["labels"],
+          maxResults: 100,
+        }),
       }),
-    });
-    const openIssues: { key: string; fields: { labels?: string[]; description?: { content?: unknown[] } } }[] = open?.issues ?? [];
-    const lessonTicket = openIssues.find((i) => i.fields.labels?.includes(lessonLabel)) ?? null;
+      jira("/rest/api/3/search/jql", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          jql: `project = ${PROJECT} AND issuetype = Epic AND labels = "${lessonLabel}" AND status = Backlog ORDER BY created ASC`,
+          fields: ["labels", "summary"],
+          maxResults: 5,
+        }),
+      }),
+    ]);
+    const tasksOpen: { key: string; fields: { labels?: string[] } }[] = openTasks?.issues ?? [];
+    const epic: { key: string } | null = openEpics?.issues?.[0] ?? null;
     const skipped: { asset_id: string; key: string }[] = [];
     const todo: Item[] = [];
     for (const it of items) {
-      const holder = openIssues.find((i) => i.fields.labels?.includes(assetLabel(it.asset_id)));
+      const holder = tasksOpen.find((i) => i.fields.labels?.includes(assetLabel(it.asset_id)));
       if (holder) skipped.push({ asset_id: it.asset_id, key: holder.key });
       else todo.push(it);
     }
     if (!todo.length) {
-      const key = skipped[0].key;
-      return Response.json({ status: "duplicate", key, url: `${JIRA}/browse/${key}`, skipped });
+      const key = epic?.key ?? skipped[0].key;
+      return Response.json({ status: "duplicate", key, url: `${JIRA}/browse/${key}`, tasks: [], skipped });
     }
     todo.sort((a, b) => (imageNo(a.asset_id) ?? 999) - (imageNo(b.asset_id) ?? 999));
 
-    // A section per screenshot (description template agreed with the owner, 5 Nov 2026, grouped per lesson 2 Dec 2026)
-    const section = (it: Item) => {
-      const s = shotOf.get(it.asset_id);
-      const manual = it.verdict === "manual_capture";
-      const title = `Image ${s?.position ?? "?"}${s?.section ? `: ${s.section}` : ""}${manual ? " (capture by hand)" : ""}`;
-      if (manual) {
-        return [
-          heading(title),
-          para(text("The runner could not capture this screenshot. Please capture it by hand and replace it in Contentful if the UI has changed.")),
-          para(text("Current lesson image: "), link(recipeOf.get(it.asset_id)!.image_url, recipeOf.get(it.asset_id)!.image_url)),
-          para(bold("Why it was not captured")),
-          bullets(it.changes.slice(0, 1).map((c) => [text(c.replace(/^Why it could not be captured automatically:\s*/i, ""))])),
-          ...(it.changes.length > 1 ? [para(bold("How to capture it")), bullets(it.changes.slice(1).map((c) => [text(c)]))] : []),
-        ];
-      }
-      return [
-        heading(title),
-        para(text("New capture: "), bold(`${alcat.alcat_key}-${imageName(it.asset_id)}-new.png`)),
-        ...(it.steps_changed ? [para(text(`The steps to reach this screen have changed: ${it.steps_changed}`))] : []),
-        para(bold("What changed")),
-        bullets(it.changes.map((c) => [text(c)])),
-      ];
-    };
-    const sections = todo.flatMap(section);
-
-    const verdictLabels = todo.map((i) => i.verdict.replace("_", "-"));
-    const extraLabels = [
-      ...todo.map((i) => assetLabel(i.asset_id)),
-      ...verdictLabels,
-      ...(todo.some((i) => i.ai_reviewed) ? ["ai-reviewed"] : []),
-      ...(todo.some((i) => i.ai_repaired) ? ["ai-repaired"] : []),
-    ];
-    const summaryFor = (labels: string[]) => {
-      const n = new Set(labels.filter((l) => l.startsWith("asset-"))).size;
-      return `${alcat.alcat_key}: update ${n} screenshot${n === 1 ? "" : "s"} (${lesson?.title ?? "lesson"})`.slice(0, 250);
-    };
-
-    const attachAll = async (key: string) => {
-      const errors: string[] = [];
-      for (const it of todo) {
-        try {
-          await attach(key, it);
-        } catch (e) {
-          errors.push(`${it.asset_id}: ${String(e)}`);
-        }
-      }
-      return errors;
-    };
-
-    // The lesson already has an open ticket: add the new screenshots to it
-    if (lessonTicket) {
-      const labels = [...new Set([...(lessonTicket.fields.labels ?? []), ...extraLabels])];
-      const description = {
-        type: "doc",
-        version: 1,
-        content: [...(lessonTicket.fields.description?.content ?? []), ...sections],
-      };
-      const fields = { summary: summaryFor(labels), labels, description };
-      if (dryRun) return Response.json({ status: "dry_run", mode: "add_to_open_lesson_ticket", key: lessonTicket.key, skipped, fields });
-      await jira(`/rest/api/3/issue/${lessonTicket.key}`, {
-        method: "PUT",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ fields }),
-      });
-      const attachErrors = await attachAll(lessonTicket.key);
-      return Response.json({
-        status: "updated",
-        key: lessonTicket.key,
-        url: `${JIRA}/browse/${lessonTicket.key}`,
-        added: todo.map((i) => i.asset_id),
-        skipped,
-        attached: !attachErrors.length,
-        attach_error: attachErrors.join("; ") || null,
-      });
-    }
-
-    // New lesson ticket. The Learning Content object must exist in Assets
-    const assetRes = await fetch(`${ASSETS}/object/${alcat.alcat_object_id}`, { headers: { Authorization: auth, Accept: "application/json" } });
-    if (!assetRes.ok) throw new Error(`Assets object ${alcat.alcat_object_id} ${assetRes.status}: ${(await assetRes.text()).slice(0, 200)}`);
-    const assetObj = await assetRes.json();
-
-    const labels = [...new Set(["screenshot-runner", lessonLabel, ...extraLabels])];
-    const fields = {
+    // The lesson's AlCat object (Learning Content field) must exist in Assets
+    const learningContent = [{ workspaceId: WORKSPACE_ID, id: `${WORKSPACE_ID}:${alcat.alcat_object_id}`, objectId: String(alcat.alcat_object_id) }];
+    const lessonTitle = lesson?.title ?? "lesson";
+    const epicFields = {
       project: { key: PROJECT },
-      issuetype: { name: ISSUE_TYPE },
-      summary: summaryFor(labels),
-      labels,
-      [LEARNING_CONTENT]: [{ workspaceId: WORKSPACE_ID, id: `${WORKSPACE_ID}:${alcat.alcat_object_id}`, objectId: String(alcat.alcat_object_id) }],
+      issuetype: { name: "Epic" },
+      summary: `${alcat.alcat_key}: ${lessonTitle}`.slice(0, 250),
+      labels: ["screenshot-runner", lessonLabel],
       description: {
         type: "doc",
         version: 1,
         content: [
-          para(text("Screenshots in this lesson need replacing in Contentful. Each section below is one lesson image: what changed, or how to capture it by hand. The new captures are attached, named by image number.")),
+          para(text("Screenshots in this lesson that need replacing in Contentful. Each child work item is one lesson image, with the new capture attached. To ask for a new capture, move the child work item to Regenerate and say what is wrong in the comment.")),
           para(text("Lesson URL: "), link(alcat.web_url, alcat.web_url)),
-          ...sections,
         ],
       },
     };
+    const taskFields = (it: Item, parent: string | null) => {
+      const s = shotOf.get(it.asset_id);
+      const manual = it.verdict === "manual_capture";
+      return {
+        project: { key: PROJECT },
+        issuetype: { name: ISSUE_TYPE },
+        ...(parent ? { parent: { key: parent } } : {}),
+        summary: `${alcat.alcat_key} image ${s?.position ?? "?"}: ${manual ? "capture by hand" : "update screenshot"} (${lessonTitle})`.slice(0, 250),
+        labels: [...new Set([
+          "screenshot-runner",
+          lessonLabel,
+          assetLabel(it.asset_id),
+          it.verdict.replace("_", "-"),
+          ...(it.ai_reviewed ? ["ai-reviewed"] : []),
+          ...(it.ai_repaired ? ["ai-repaired"] : []),
+        ])],
+        [LEARNING_CONTENT]: learningContent,
+        description: imageDescription(it),
+      };
+    };
 
     if (dryRun) {
-      const perms = await jira(`/rest/api/3/mypermissions?projectKey=${PROJECT}&permissions=CREATE_ISSUES,CREATE_ATTACHMENTS`);
+      const assetRes = await fetch(`${ASSETS}/object/${alcat.alcat_object_id}`, { headers: { Authorization: auth, Accept: "application/json" } });
+      const assetObj = assetRes.ok ? await assetRes.json() : null;
+      const perms = await jira(`/rest/api/3/mypermissions?projectKey=${PROJECT}&permissions=CREATE_ISSUES,CREATE_ATTACHMENTS,EDIT_ISSUES`);
+      // Fields each work type accepts on create, so a dry run catches a screen that lacks parent or Learning Content
+      const metaOf = async (type: string) => {
+        const types = await jira(`/rest/api/3/issue/createmeta/${PROJECT}/issuetypes`);
+        const id = (types.issueTypes ?? types.values ?? []).find((t: { name: string }) => t.name === type)?.id;
+        if (!id) return { error: `no work type ${type}` };
+        const meta = await jira(`/rest/api/3/issue/createmeta/${PROJECT}/issuetypes/${id}?maxResults=200`);
+        const have = new Set((meta.fields ?? meta.values ?? []).map((f: { fieldId: string }) => f.fieldId));
+        const want = type === "Epic" ? ["summary", "labels", "description"] : ["summary", "labels", "description", LEARNING_CONTENT, "parent"];
+        return Object.fromEntries(want.map((f) => [f, have.has(f)]));
+      };
       return Response.json({
         status: "dry_run",
-        mode: "new_lesson_ticket",
-        learning_content: { objectId: alcat.alcat_object_id, label: assetObj.label, objectKey: assetObj.objectKey },
+        mode: epic ? "add_to_backlog_epic" : "new_epic",
+        key: epic?.key ?? null,
+        learning_content: assetObj ? { objectId: alcat.alcat_object_id, label: assetObj.label, objectKey: assetObj.objectKey } : { error: `Assets object ${alcat.alcat_object_id} ${assetRes.status}` },
         permissions: Object.fromEntries(Object.entries(perms.permissions).map(([k, v]) => [k, (v as { havePermission: boolean }).havePermission])),
+        create_fields: { Epic: await metaOf("Epic"), [ISSUE_TYPE]: await metaOf(ISSUE_TYPE) },
         screenshots: todo.map((i) => ({ asset_id: i.asset_id, bytes: i.png?.length ?? 0, comparison: !!i.comparison })),
         skipped,
-        fields,
+        fields: { epic: epic ? null : epicFields, tasks: todo.map((it) => taskFields(it, epic?.key ?? "<new epic>")) },
       });
     }
 
-    const created = await jira("/rest/api/3/issue", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ fields }),
-    });
-    const attachErrors = await attachAll(created.key);
+    let epicKey = epic?.key ?? null;
+    if (!epicKey) {
+      const assetRes = await fetch(`${ASSETS}/object/${alcat.alcat_object_id}`, { headers: { Authorization: auth, Accept: "application/json" } });
+      if (!assetRes.ok) throw new Error(`Assets object ${alcat.alcat_object_id} ${assetRes.status}: ${(await assetRes.text()).slice(0, 200)}`);
+      const created = await jira("/rest/api/3/issue", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ fields: epicFields }),
+      });
+      epicKey = created.key as string;
+    }
+
+    const tasks: { asset_id: string; key: string }[] = [];
+    const errors: string[] = [];
+    for (const it of todo) {
+      const created = await jira("/rest/api/3/issue", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ fields: taskFields(it, epicKey) }),
+      });
+      tasks.push({ asset_id: it.asset_id, key: created.key });
+      try {
+        await attach(created.key, it);
+      } catch (e) {
+        errors.push(`${created.key}: ${String(e)}`);
+      }
+    }
     return Response.json({
-      status: "created",
-      key: created.key,
-      url: `${JIRA}/browse/${created.key}`,
-      added: todo.map((i) => i.asset_id),
+      status: epic ? "updated" : "created",
+      key: epicKey,
+      url: `${JIRA}/browse/${epicKey}`,
+      epic_created: !epic,
+      tasks,
+      added: tasks.map((t) => t.asset_id),
       skipped,
-      attached: !attachErrors.length,
-      attach_error: attachErrors.join("; ") || null,
+      attached: !errors.length,
+      attach_error: errors.join("; ") || null,
     });
   } catch (e) {
     return Response.json({ error: String(e) }, { status: 500 });

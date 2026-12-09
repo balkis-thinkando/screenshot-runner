@@ -1,6 +1,6 @@
 // Manual-capture items (runs after the AI review and AI repair in CI).
-// When the runner could not produce a screenshot, it is queued for this run's SHOT work items (one per lesson,
-// created by scripts/lesson-tickets.mjs) as a "capture by hand" section, with
+// When the runner could not produce a screenshot, it is queued for this run's SHOT work items (a "capture by
+// hand" Task under the lesson's Epic, created by scripts/lesson-tickets.mjs), with
 // the lesson link, why it failed and the recipe's steps (start URL, steps, what the capture must show).
 // A screenshot counts as "not captured" when:
 //   - its script did not reach the screen and scripts/ai-repair.mjs could not repair it (or skipped it);
