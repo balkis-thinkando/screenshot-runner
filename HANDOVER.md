@@ -12,6 +12,14 @@ anything. Everything listed under "What exists" is live.
 Sections 1 to 8 are the original 5 Nov handover. This section records what was built and decided since,
 in Claude Code sessions with the owner.
 
+**9 Dec 2026, batch 5:** 76 recipes (branch `recipes-batch5`, lib/b5-*.ts) and 76 draft rows in
+`screenshot_recipes` (389 rows; 388 of 747 lesson images covered). Uses test data made on learning-vkpy on 7 and
+8 Dec 2026 (plan 79, board 324 with sprint 5278, SyncUp pages and database, Assets schema TIMP). Dry runs: 71
+reach their screen (17 pass every check); 5 do not (724-1/2 Release Burndown never loads, 725-1 Control Chart
+did not load, 657-2 and 1698-2 browser closed before capture). Not covered: Goals and Projects (no Home admin
+access, 16 images), JPD creator access (7), FAC agent access (997-2), 728-1 (edit mode autosaves), 13079-2 (no
+security levels). Board swimlane assignee names are faked by `fakeBoardAssignees` (lib/b5-jplans.ts).
+
 **4 Dec 2026, batch 4:** 104 recipes (branch `recipes-batch4`, lib/b4-*.ts) and 104 draft rows in
 `screenshot_recipes` (313 rows in total). Dry runs: 95 reach their screen, 7 blocked by test data (no Projects
 access in Home, no guests, no linked knowledge base for ITS, no space calendar, no Smart Button, missing agent
