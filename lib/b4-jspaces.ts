@@ -80,7 +80,7 @@ export async function visibleMenuItems(page: Page) {
 
 /** The work item dialog (modal) opened from a board. */
 export const itemModal = (page: Page) =>
-  page.locator('[role="dialog"]').filter({ has: page.locator('[data-testid="issue.views.issue-base.foundation.summary.heading"]') }).first();
+  page.locator('[role="dialog"]').filter({ has: page.locator(':is([data-testid="issue.views.issue-base.foundation.summary.heading"], [data-testid="work.item.summary.heading"])') }).first();
 /** Checks shared by the work item dialog recipes: breadcrumb, title, sections, status and the Details panel. */
 export async function itemModalChecks(page: Page, c: Checks, key: string, summary: string, parent: string) {
   const modal = itemModal(page);
@@ -90,7 +90,7 @@ export async function itemModalChecks(page: Page, c: Checks, key: string, summar
     return { pass: ok, detail: ok ? "Present" : `Top of the dialog: ${t.slice(0, 100)}` };
   });
   await c.check(`Title '${summary}'`, async () => {
-    const t = (await modal.locator('[data-testid="issue.views.issue-base.foundation.summary.heading"]').first().innerText().catch(() => "")).trim();
+    const t = (await modal.locator(':is([data-testid="issue.views.issue-base.foundation.summary.heading"], [data-testid="work.item.summary.heading"])').first().innerText().catch(() => "")).trim();
     return { pass: t === summary, detail: `Title: "${t.slice(0, 80)}"` };
   });
   await c.check("Sections Description, Linked work items, Agents", async () => {
@@ -116,7 +116,7 @@ export async function itemModalChecks(page: Page, c: Checks, key: string, summar
     };
   });
   await c.check("Status button (lesson: In Progress)", async () => {
-    const t = (await modal.locator('[data-testid="issue-field-status.ui.status-view.status-button.status-button"]').first().innerText().catch(() => "")).trim();
+    const t = (await modal.locator('[data-testid="issue-field-status.ui.status-view.status-button.status-button"], button[data-testid^="issue.fields.status.common.ui.status-lozenge."]').first().innerText().catch(() => "")).trim();
     return { pass: t === "In Progress", detail: t ? `Status: "${t}"${t !== "In Progress" ? " (test data: the item's status differs from the lesson)" : ""}` : "No status button" };
   });
   await c.check("Details and Automation tabs", async () => {
@@ -216,7 +216,7 @@ export async function keepSpaceIcons(page: Page) {
 export async function openItemOverBoard(page: Page, s: Settings, boardPath: string, key: string, summary: string) {
   test.setTimeout(360_000);
   await openSignedIn(page, s, `${boardPath}?selectedIssue=${key}`);
-  const heading = page.locator('[data-testid="issue.views.issue-base.foundation.summary.heading"]:visible').first();
+  const heading = page.locator(':is([data-testid="issue.views.issue-base.foundation.summary.heading"], [data-testid="work.item.summary.heading"]):visible').first();
   try {
     await heading.waitFor({ timeout: 180_000 });
   } catch {

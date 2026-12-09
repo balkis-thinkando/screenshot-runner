@@ -273,13 +273,13 @@ export async function generalPageChecks(page: Page, c: import("./recipe").Checks
 export const WATCHERS_BUTTON = '[data-testid="issue.watchers.action-button.root"]';
 export const SHARE_BUTTON = '[data-testid="share-dialog.ui.share-button"]';
 /** The work item dialog (modal) opened from a board. */
-export const itemModal = (page: Page) => page.locator('[role="dialog"]').filter({ has: page.locator('[data-testid="issue.views.issue-base.foundation.summary.heading"]') }).first();
+export const itemModal = (page: Page) => page.locator('[role="dialog"]').filter({ has: page.locator(':is([data-testid="issue.views.issue-base.foundation.summary.heading"], [data-testid="work.item.summary.heading"])') }).first();
 
 /** Opens a work item in the dialog over its space's board (the lesson's view) and waits for its title. */
 export async function openItemOnBoard(page: Page, s: Settings, boardPath: string, key: string, summary: string) {
   test.setTimeout(240_000);
   await openSignedIn(page, s, `${boardPath}?selectedIssue=${key}`);
-  const heading = page.locator('[data-testid="issue.views.issue-base.foundation.summary.heading"]:visible').first();
+  const heading = page.locator(':is([data-testid="issue.views.issue-base.foundation.summary.heading"], [data-testid="work.item.summary.heading"]):visible').first();
   try {
     await heading.waitFor({ timeout: 100_000 });
   } catch {
@@ -395,7 +395,7 @@ export async function shareChecks(page: Page, c: import("./recipe").Checks) {
 
   await c.check("Work item dialog over the board: breadcrumb EO-1 / EO-2 and title 'New-hire first engagement'", async () => {
     const crumbs = (await page.locator('[data-testid^="issue.views.issue-base.foundation.breadcrumbs"]:visible').allInnerTexts()).join(" / ").replace(/\s+/g, " ");
-    const title = (await page.locator('[data-testid="issue.views.issue-base.foundation.summary.heading"]:visible').first().innerText()).trim();
+    const title = (await page.locator(':is([data-testid="issue.views.issue-base.foundation.summary.heading"], [data-testid="work.item.summary.heading"]):visible').first().innerText()).trim();
     const ok = /EO-1/.test(crumbs) && /EO-2/.test(crumbs) && title === "New-hire first engagement";
     return { pass: ok, detail: `Breadcrumb: ${crumbs.slice(0, 60)}; title: "${title}"` };
   });

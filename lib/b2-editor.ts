@@ -13,7 +13,7 @@ export const EDIT_PAGE = ROVO_PAGE;
 
 /** Closest test data for AUC-404 #1: a how-to page with a title emoji (rocket). The site has no page with both a
  *  header image and a title emoji (17 Nov 2026), so the header image check fails until one is added. */
-export const EMOJI_PAGE = { space: "MKB", id: "1998867", title: "How-to: Configure email on a new mobile device" };
+export const EMOJI_PAGE = { space: "MKB", id: "2555924", title: "How-to: Configure email on a new mobile device" };
 
 export const editor = '.ProseMirror[contenteditable="true"]';
 export const mainToolbar = (page: Page) => page.locator('[role="toolbar"]').first();

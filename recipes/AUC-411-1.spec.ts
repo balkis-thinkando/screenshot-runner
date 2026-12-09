@@ -5,7 +5,7 @@
 //          (button and panel outlined)
 //          https://dam-cdn.atl.orangelogic.com/CDNLink/AT137L.png
 // Recipe:  public.screenshot_recipes where asset_id = 'AT137L'
-// Opens the editor of the SyncUp page "Campaign brief review" (id 20250632, test data added 7 Dec 2026 with the
+// Opens the editor of the SyncUp page "Campaign brief review" (id 4685827, test data recreated on learning-cuoe 8 Dec 2026 with the
 // owner's OK): it has a "Send to manager" Smart Button whose rule changes the page status to Ready for review and
 // sends an email. The recipe selects the button and opens its rule panel; nothing is published or clicked to run.
 
@@ -17,7 +17,7 @@ import { openSignedIn } from "../lib/jira";
 import { dimAreas } from "../lib/b3-conf";
 
 /** SyncUp page with a Smart Button (test data, 7 Dec 2026). */
-const SMART_PAGE = { space: "SyncUp", id: "20250632" };
+const SMART_PAGE = { space: "SyncUp", id: "4685827" };
 
 async function openEditor(page: Page, s: Parameters<typeof openSignedIn>[1]) {
   await openSignedIn(page, s, `/wiki/spaces/${SMART_PAGE.space}/pages/edit-v2/${SMART_PAGE.id}`);
@@ -39,7 +39,7 @@ runRecipe({
   async navigate(page, s) {
     await openEditor(page, s);
     if (!(await smartButton(page).isVisible().catch(() => false)))
-      throw new Blocked("Test data: the Smart Button on SyncUp page 20250632 is missing");
+      throw new Blocked("Test data: the Smart Button on SyncUp page 4685827 is missing");
     // Select the button, then use its own toolbar's Edit (data-testid extension-toolbar-edit-button), never a
     // page-level Edit button (that opens "Edit space name and icon"). The "Smart button" label above the button
     // (tooltip "Configure Smart button") selects it when a plain click does not.

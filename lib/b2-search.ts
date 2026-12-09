@@ -114,7 +114,7 @@ export async function fakePersonalSpaces(page: Page, people = FAKE_PEOPLE.slice(
 /** The whiteboards on the test site (Nov 2026 there are only these two, both in SyncUp). The Mindmap board has a
  *  mind map and a column of coloured sticky notes; it is also the AUC-14381 test board (ROVO_WHITEBOARD). */
 export const WHITEBOARDS = {
-  mindmap: { space: "SyncUp", id: "9895962", title: "Product Development and UX Brainstorming Mindmap" },
+  mindmap: { space: "SyncUp", id: "4456472", title: "Product Development and UX Brainstorming Mindmap" },
   framework: { space: "SyncUp", id: "10289162", title: "Product Development and UX Brainstorming Framework" },
 };
 

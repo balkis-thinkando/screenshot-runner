@@ -9,7 +9,7 @@ import { Settings } from "./supabase";
 export const DACI_AGENT = {
   name: "DACI Document Assistant",
   // ari:cloud:rovo::agent/activation/<activation>/<agent>
-  id: "616a6ecb-d951-42ee-a8ee-063312f056e3/c0b71163-edeb-41ac-8b5d-727c378ee5b4",
+  id: "f466d633-15df-4e75-a944-f6c65c8e4d9a/d55ee920-58dd-446f-b075-cc7c19d7a08c",
   starters: [
     "Help me create a DACI document for an upcoming decision",
     "Who should be the Driver vs Approver in my DACI?",

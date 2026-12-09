@@ -13,7 +13,7 @@ export function db(): SupabaseClient {
 }
 
 export type Settings = {
-  test_site: string; // e.g. https://learning-vkpy.atlassian.net
+  test_site: string; // e.g. https://learning-cuoe.atlassian.net
   test_org: string; // organization name as listed in admin.atlassian.com
   display_org_name: string; // e.g. Apex
 };

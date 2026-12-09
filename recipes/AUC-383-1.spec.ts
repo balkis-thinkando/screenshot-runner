@@ -67,7 +67,7 @@ runRecipe({
     });
 
     await c.check("Status button and Activity section", async () => {
-      const status = await page.locator('[data-testid="issue-field-status.ui.status-view.status-button.status-button"]').first().isVisible();
+      const status = await page.locator('[data-testid="issue-field-status.ui.status-view.status-button.status-button"], button[data-testid^="issue.fields.status.common.ui.status-lozenge."]').first().isVisible();
       const act = await page.locator('[data-testid="issue-activity-feed.heading"]').isVisible();
       return { pass: status && act, detail: `Status: ${status}; Activity: ${act}` };
     });

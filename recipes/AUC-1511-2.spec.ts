@@ -73,7 +73,7 @@ runRecipe({
 
     await c.check("Column of site icons on the left", async () => {
       const t = await text();
-      const site = /^(Apex|learning-vkpy)$/m.test(t);
+      const site = /^(Apex|learning-vkpy|learning-cuoe)$/m.test(t);
       return { pass: false, detail: `No site icon column; the panel starts with a site picker (${site ? "the test site" : "a site"}) above the Apps list` };
     });
   },

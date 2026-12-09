@@ -82,7 +82,7 @@ Recipe essentials (details in `agent-brief.md`):
 When all groups are done:
 1. `./node_modules/.bin/tsc --noEmit -p .` in the worktree: must be clean.
 2. Every recipe reaches its screen in a dry run (no `failedStep` in the verdicts file):
-   `RECORD_RUNS=false VERDICTS_FILE=results/bN.jsonl TEST_SITE=https://learning-vkpy.atlassian.net TEST_ORG=learning-vkpy DISPLAY_ORG_NAME=Apex ./node_modules/.bin/playwright test recipes/<files> --retries=0 --workers=1 --ignore-snapshots --output test-results-bN`
+   `RECORD_RUNS=false VERDICTS_FILE=results/bN.jsonl TEST_SITE=https://learning-cuoe.atlassian.net TEST_ORG=learning-cuoe DISPLAY_ORG_NAME=Apex ./node_modules/.bin/playwright test recipes/<files> --retries=0 --workers=1 --ignore-snapshots --output test-results-bN`
 3. Privacy: `grep -E '[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[a-z]{2,}'` over the new recipes, lib files and verdicts files must find nothing. Open each capture PNG and check every visible person is a fake name from `FAKE_PEOPLE` in `lib/tweaks.ts`.
 4. Classify each failed check: **UI change** (the product changed: this is what the monthly check is for), **test data** (the site lacks something), or **site settings**.
 5. Report to the owner: one table `recipe | failed checks | why`, then the stand-ins and test-data gaps.

@@ -75,12 +75,12 @@ export async function openConfluencePage(page: Page, s: Settings, space: string,
 }
 
 /** The page used for Rovo shots: a long SyncUp page with text, an info panel and a table (no people pictured). */
-export const ROVO_PAGE = { space: "SyncUp", id: "2130015", title: "Engineering onboarding guide" };
+export const ROVO_PAGE = { space: "SyncUp", id: "2097247", title: "Engineering onboarding guide" };
 
-/** Test data for the AUC-14381 whiteboard shots: a Rovo-made brainstorming board in SyncUp (created 16 Nov 2026,
- *  owner OK) with a mind map, a column of sticky notes and a "Brainstorming Best Practices" frame. Rovo's
+/** Test data for the AUC-14381 whiteboard shots: a Rovo-made brainstorming board in SyncUp (recreated on learning-cuoe 8 Dec 2026,
+ *  owner OK) with a mind map, two columns of sticky notes and "Brainstorming Best Practices" tips between them. Rovo's
  *  "This content was created with Rovo!" banner does not show to the test account, so it is not checked. */
-export const ROVO_WHITEBOARD = { space: "SyncUp", id: "9895962", title: "Product Development and UX Brainstorming Mindmap" };
+export const ROVO_WHITEBOARD = { space: "SyncUp", id: "4456472", title: "Product Development and UX Brainstorming Mindmap" };
 
 /** Opens the test whiteboard. The canvas draws lazily, so wait until the board has had time to paint. */
 export async function openWhiteboard(page: Page, s: Settings) {

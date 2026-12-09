@@ -156,7 +156,7 @@ export async function hideSideButtons(page: Page) {
 }
 
 /** A page of the test site (default: the SyncUp "Engineering onboarding guide"), ready once its title shows. */
-export async function openPageOf(page: Page, s: Settings, p: { space: string; id: string } = { space: "SyncUp", id: "2130015" }) {
+export async function openPageOf(page: Page, s: Settings, p: { space: string; id: string } = { space: "SyncUp", id: "2097247" }) {
   await openWikiPath(page, s, `/spaces/${p.space}/pages/${p.id}`, page.locator('[data-testid="title-text"]').first(), `page ${p.id}`);
   await closePopups(page);
 }
