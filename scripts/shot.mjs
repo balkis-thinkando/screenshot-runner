@@ -56,7 +56,7 @@ export async function sendToShot(t) {
 export const TICKETS_FILE = process.env.TICKETS_FILE ?? "results/tickets.jsonl";
 
 /**
- * Queues a screenshot for this run's lesson tickets (sent by scripts/lesson-tickets.mjs at the end of the run).
+ * Queues a screenshot for this run's SHOT work items (a Task under the lesson's Epic) (sent by scripts/lesson-tickets.mjs at the end of the run).
  * @param {{ assetId: string, title: string, verdict: string, changes: string[], png?: string, lessonImage?: string,
  *           aiReviewed?: boolean, aiRepaired?: boolean, stepsChanged?: string }} t
  */

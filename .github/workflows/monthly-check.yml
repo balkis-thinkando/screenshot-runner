@@ -21,9 +21,9 @@
 # for a SHOT work item (label ai-repaired) when needed and is opened as a pull request for you to review; it is
 # never merged automatically. "ai_dry_run" also covers the repair: the fix is tested and shown in the job
 # summary, but nothing is updated, ticketed or opened.
-# SHOT work items: scripts/lesson-tickets.mjs creates ONE per lesson at the end of the run, with a section per
-# screenshot (label lesson-<AUC key>, plus asset-<id> per screenshot). When the lesson's ticket from an earlier
-# run is still open, the new screenshots are added to it. A screenshot that already has an open ticket is skipped.
+# SHOT work items: scripts/lesson-tickets.mjs creates one Epic per lesson (label lesson-<AUC key>) at the end of
+# the run, with one child Task per screenshot (label asset-<id>, capture attached). The lesson's Epic is reused
+# while it is in Backlog; otherwise a new one is created. A screenshot that already has an open work item is skipped. Reviewers send a Task back with Regenerate.
 #
 # Needs Settings > Actions > General > "Allow GitHub Actions to create and approve pull requests".
 #
@@ -181,7 +181,7 @@ jobs:
           AI_REVIEW_DRY_RUN: ${{ inputs.ai_dry_run || false }}
         run: node scripts/manual-tickets.mjs
 
-      - name: SHOT tickets, one per lesson
+      - name: SHOT work items, Epic per lesson
         if: ${{ !cancelled() && env.UPDATE_BASELINES != 'true' }}
         env:
           AI_REVIEW_DRY_RUN: ${{ inputs.ai_dry_run || false }}

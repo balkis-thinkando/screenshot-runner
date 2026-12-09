@@ -12,6 +12,13 @@ anything. Everything listed under "What exists" is live.
 Sections 1 to 8 are the original 5 Nov handover. This section records what was built and decided since,
 in Claude Code sessions with the owner.
 
+**9 Dec 2026, SHOT Epic per lesson:** `create-shot-ticket` v13 creates one Epic per lesson (label
+`lesson-<AUC key>`) and one Task per screenshot as its child (Learning Content on the Task; the Epic create
+screen has no Learning Content field). A lesson's Epic is reused only while it is in Backlog; otherwise a new
+Epic is created. A one-off function (`shot-epic-migrate`, now a 410 stub) created Epics SHOT-174 to SHOT-224
+for the 51 lessons with open work items and moved all 93 open Tasks under them. Older lesson tickets that hold
+several screenshots (e.g. SHOT-158) stay as one Task under their Epic.
+
 **9 Dec 2026, batch 5:** 76 recipes (branch `recipes-batch5`, lib/b5-*.ts) and 76 draft rows in
 `screenshot_recipes` (389 rows; 388 of 747 lesson images covered). Uses test data made on learning-vkpy on 7 and
 8 Dec 2026 (plan 79, board 324 with sprint 5278, SyncUp pages and database, Assets schema TIMP). Dry runs: 71

@@ -1,8 +1,8 @@
 // AI review of flagged screenshots (runs after the Playwright step in CI).
 // For each needs_review screenshot that has a capture, Claude compares the published lesson image with
 // today's capture and returns a verdict and the list of visible changes. The run in public.recipe_runs is
-// updated; material and steps_broken verdicts are queued for this run's SHOT work items (one per lesson,
-// created by scripts/lesson-tickets.mjs at the end of the run). Captures stay on the runner.
+// updated; material and steps_broken verdicts are queued for this run's SHOT work items (a Task per
+// screenshot under the lesson's Epic, created by scripts/lesson-tickets.mjs at the end of the run). Captures stay on the runner.
 //
 // Env: ANTHROPIC_API_KEY (skips the review when missing), SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY,
 //      MAX_REVIEWS (default 25, cost guard), AI_REVIEW_DRY_RUN=true (no Supabase updates, no tickets).
