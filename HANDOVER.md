@@ -19,6 +19,12 @@ Epic is created. A one-off function (`shot-epic-migrate`, now a 410 stub) create
 for the 51 lessons with open work items and moved all 93 open Tasks under them. Older lesson tickets that hold
 several screenshots (e.g. SHOT-158) stay as one Task under their Epic.
 
+**15 Dec 2026, batch 6:** triage of the last 217 untriaged lesson images found only 4 capturable on the test site
+(112 need Trello 49, Loom 24, Compass 23, Forge 11 or another product; 97 are illustrations; 4 duplicates). 4 recipes
+(branch `recipes-batch6`: AUC-1358-2, AUC-380-1, AUC-3527-2, AUC-1814-1) and 4 draft rows (393 rows; 392 of 747
+lesson images covered). All reach their screen; failed checks are UI changes plus two test-data gaps (ITS queue
+names; the test account is in no teams). Further coverage needs Trello, Loom or Compass test accounts.
+
 **9 Dec 2026, batch 5:** 76 recipes (branch `recipes-batch5`, lib/b5-*.ts) and 76 draft rows in
 `screenshot_recipes` (389 rows; 388 of 747 lesson images covered). Uses test data made on learning-vkpy on 7 and
 8 Dec 2026 (plan 79, board 324 with sprint 5278, SyncUp pages and database, Assets schema TIMP). Dry runs: 71
